@@ -388,7 +388,7 @@ html,body{margin:0;padding:0}
         <div class="flex items-center gap-2.5">
             <svg class="w-5 h-5" style="color:#8B95F5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
             <h1 class="text-white font-bold" style="font-size:14.5px;letter-spacing:-.2px">@@70 수작업 문항 코드 빌더</h1>
-            <span onclick="openStat()" title="" class="px-1.5 py-0.5 rounded font-mono font-bold" style="font-size:10px;color:#B8C0FA;background:rgba(139,149,245,.16);cursor:default">v9.1</span>
+            <span onclick="openStat()" title="" class="px-1.5 py-0.5 rounded font-mono font-bold" style="font-size:10px;color:#B8C0FA;background:rgba(139,149,245,.16);cursor:default">v11.1</span>
         </div>
         <div class="flex items-center gap-3">
             <span style="font-size:11px;color:#95A0B5">문항 파일을 넣고 · 로직을 고르고 · 코드를 받습니다</span>
@@ -4253,9 +4253,9 @@ End Function
         //  · 암호를 바꾸려면 아래 STAT_PW 값을 새 암호의 해시로 바꾸세요.
         //    해시는 기록 화면의 [암호 해시 만들기] 로 구할 수 있습니다.
         // ═══════════════════════════════════════════════════════════
-        const TOOL_VER = 'v11.0';
+        const TOOL_VER = 'v11.1';
         const STAT_KEY = 'OQ70_STAT_v1';
-        let STAT_PW = 578595637;          // 기본 암호 : @@70admin
+        let STAT_PW = 578595637;          // 기본 암호 : (배포본에서 평문 삭제)
 
         function oqHash(s) {
             let h = 5381;
@@ -6032,7 +6032,15 @@ End Function
                 let html = '';
                 for (let t = 0; t < times; t++) {
                     let order = groups.map((g, i) => i);
-                    if (rotGroup) shuffle(order);
+                    if (rotGroup) {
+                        // ASP 와 같은 규칙 : 고정 대분류는 제 위치에 두고, 나머지 대분류끼리만 섞는다
+                        const free = order.filter(i => !groups[i].fixed);
+                        if (free.length >= 2) {
+                            const mixed = shuffle(free.slice());
+                            let fp = 0;
+                            order = order.map(i => groups[i].fixed ? i : mixed[fp++]);
+                        }
+                    }
                     const rows = [];
                     order.forEach(gi => {
                         const g = groups[gi];
