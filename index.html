@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@@70 Survey Logic Builder (Production)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" onerror="console.info('xlsx 미로드 - CSV/붙여넣기 사용')"></script>
@@ -21,6 +21,18 @@
         #category-text  {--acc:#0F766E;--acc-soft:#ECFAF7;--acc-ink:#115E59}
         #category-likert{--acc:#0369A1;--acc-soft:#EDF6FD;--acc-ink:#075985}
         #category-calc  {--acc:#B45309;--acc-soft:#FDF4E7;--acc-ink:#8A4409}
+        #category-pipe,#scenUi{--acc:#9D174D;--acc-soft:#FCEEF4;--acc-ink:#831843}
+        .sc-card{border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:10px;overflow:hidden}
+        .sc-head{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#F7F9FC;border-bottom:1px solid var(--line-2);font-size:12px;font-weight:700;color:var(--ink-2)}
+        .sc-ed{padding:12px 15px;color:#000;font-size:14px;line-height:1.7;outline:none;max-height:230px;overflow:auto;word-break:keep-all}
+        .sc-ed p{margin:0}.sc-ed b,.sc-ed strong{font-weight:700}
+        .sc-ed table{border-collapse:collapse;width:100%}.sc-ed td,.sc-ed th{border:1px solid #000;padding:5px 7px;vertical-align:top}
+        .sc-pg{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:6px;font-size:12px}
+        .sc-pg b{color:var(--ink);white-space:nowrap}.sc-pg span{flex:1;min-width:0;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .sc-pg i{font-style:normal;font-weight:700;font-size:11px;white-space:nowrap}.sc-pg i.ok{color:#047857}.sc-pg i.no{color:#BE123C}
+        .sc-hid{position:absolute;left:-9999px;width:1px;height:1px}
+        #tab-pipe.tab-active{border-bottom-color:#9D174D}
+        #tab-pipe.tab-active b{color:#9D174D}
 
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -330,6 +342,8 @@ html,body{margin:0;padding:0}
         .btn-acc-text{background:#0F766E;border-color:#0F766E}
         .btn-acc-likert{background:#0369A1;border-color:#0369A1}
         .btn-acc-calc{background:#B45309;border-color:#B45309}
+        .btn-acc-pipe{background:#9D174D;border-color:#9D174D}
+        #category-pipe .opt-s,#filterFields .opt-s{display:block;font-size:11px;color:var(--ink-3);line-height:1.5}
 
         .pane-l{width:46%}
         .pane-r{width:54%}
@@ -388,7 +402,7 @@ html,body{margin:0;padding:0}
         <div class="flex items-center gap-2.5">
             <svg class="w-5 h-5" style="color:#8B95F5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
             <h1 class="text-white font-bold" style="font-size:14.5px;letter-spacing:-.2px">@@70 수작업 문항 코드 빌더</h1>
-            <span onclick="openStat()" title="" class="px-1.5 py-0.5 rounded font-mono font-bold" style="font-size:10px;color:#B8C0FA;background:rgba(139,149,245,.16);cursor:default">v11.1</span>
+            <span onclick="openStat()" title="" class="px-1.5 py-0.5 rounded font-mono font-bold" style="font-size:10px;color:#B8C0FA;background:rgba(139,149,245,.16);cursor:default">v11.4</span>
         </div>
         <div class="flex items-center gap-3">
             <span style="font-size:11px;color:#95A0B5">문항 파일을 넣고 · 로직을 고르고 · 코드를 받습니다</span>
@@ -411,6 +425,7 @@ html,body{margin:0;padding:0}
                 <button type="button" id="tab-text" onclick="switchCategory('text')" class="tab"><b>주관식</b><i>입력칸 변환 · 5</i></button>
                 <button type="button" id="tab-likert" onclick="switchCategory('likert')" class="tab"><b>로테이션</b><i>순서 제어 · 5</i></button>
                 <button type="button" id="tab-calc" onclick="switchCategory('calc')" class="tab"><b>자동계산</b><i>결과 즉시 표시 · 1</i></button>
+                <button type="button" id="tab-pipe" onclick="switchCategory('pipe')" class="tab"><b>파이핑</b><i>시나리오 제시 · 1</i></button>
             </div>
 
             <!-- 내부 스크롤 영역 -->
@@ -692,7 +707,7 @@ html,body{margin:0;padding:0}
                                 <span class="case-num">02</span>
                                 <span class="case-body">
                                     <span class="case-title">응답 품질 필터 <span class="case-tag">다중 파일</span></span>
-                                    <span class="case-desc">단음절·자음·숫자 도배 차단, 최소 글자 수 제한</span>
+                                    <span class="case-desc">불량응답 차단 · 최소 글자 수 제한 · 글자 수 실시간 표기 (중복 선택)</span>
                                 </span>
                             </label>
                             <button type="button" class="case-man" onclick="openManual('2')" title="CASE 2 메뉴얼 보기">메뉴얼</button>
@@ -787,10 +802,10 @@ html,body{margin:0;padding:0}
 
                             <div class="card">
                                 <label class="opt" style="padding-left:0">
-                                    <input type="checkbox" id="slideNeedMove" onchange="document.getElementById('slideMoveMsgBox').classList.toggle('hidden', !this.checked)">
+                                    <input type="checkbox" id="slideNeedMove" checked onchange="document.getElementById('slideMoveMsgBox').classList.toggle('hidden', !this.checked)">
                                     <span><span class="opt-t">바를 움직이지 않고 넘어가면 막기</span><span class="opt-s">함께 올릴 검사용 JS 를 같이 만들어 줍니다</span></span>
                                 </label>
-                                <div id="slideMoveMsgBox" class="hidden mt-3 space-y-3">
+                                <div id="slideMoveMsgBox" class="mt-3 space-y-3">
                                     <div>
                                         <label class="fld-label">경고 문구</label>
                                         <input type="text" id="slideMoveMsg" class="inp" value="슬라이드 바를 움직여 응답해 주십시오.">
@@ -811,26 +826,39 @@ html,body{margin:0;padding:0}
                         <!-- [TEXT CASE 2 입력폼: 주관식 JS 필터] -->
                         <div id="filterFields" class="hidden space-y-4">
                             <div>
-                                <label class="fld-label">적용할 필터 종류 선택</label>
+                                <label class="fld-label">적용할 필터 종류 선택 <span class="text-xs muted font-normal">(여러 개 선택 가능)</span></label>
                                 <div class="flex flex-col gap-1">
                                     <label class="opt">
-                                        <input type="radio" name="filterType" value="bad"  checked>
-                                        <span class="text-sm font-medium text-gray-800">불량응답 (단음절/자음/모음/숫자도배) <span class="text-rose-500">차단만</span></span>
+                                        <input type="checkbox" id="filterBad" checked onchange="filterSync()">
+                                        <span><span class="opt-t">불량응답 차단</span><span class="opt-s">단음절 · 자음 · 모음 · 숫자 · 기호 도배를 막습니다 (JS 파일)</span></span>
                                     </label>
                                     <label class="opt">
-                                        <input type="radio" name="filterType" value="len" >
-                                        <span class="text-sm font-medium text-gray-800">글자수 <span class="text-indigo-500">제한만</span></span>
+                                        <input type="checkbox" id="filterLen" onchange="filterSync()">
+                                        <span><span class="opt-t">글자수 제한</span><span class="opt-s">최소 글자 수를 채워야 넘어갑니다 (JS 파일)</span></span>
                                     </label>
                                     <label class="opt">
-                                        <input type="radio" name="filterType" value="both" >
-                                        <span class="text-sm font-bold text-emerald-700">불량응답 + 글자수 제한 <span class="text-emerald-600 underline">모두 적용</span></span>
+                                        <input type="checkbox" id="filterCnt" onchange="filterSync()">
+                                        <span><span class="opt-t">글자수 표기</span><span class="opt-s">입력칸 아래에 지금 몇 자인지 실시간으로 보여줍니다 (HTM 파일)</span></span>
                                     </label>
                                 </div>
+                                <span class="fld-hint" id="filterFileHint"></span>
                             </div>
-                            <div id="filterMinLenBox" class="hidden card">
-                                <label class="fld-label">최소 글자 수 입력</label>
-                                <p class="text-xs muted mb-2">띄어쓰기 포함하여 입력한 숫자 이상이어야 통과됩니다.</p>
-                                <input type="number" id="filterMinLen" class="inp" value="" placeholder="예: 5">
+                            <div id="filterMinLenBox" class="hidden card space-y-3">
+                                <div>
+                                    <label class="fld-label" for="filterMinLen">최소 글자 수</label>
+                                    <input type="number" id="filterMinLen" class="inp" value="" min="1" placeholder="예: 100">
+                                    <span class="fld-hint" id="filterMinHint"></span>
+                                </div>
+                                <div>
+                                    <label class="fld-label">글자 세는 기준</label>
+                                    <label class="opt"><input type="radio" name="filterSp" value="in" checked><span class="opt-t">띄어쓰기 포함</span></label>
+                                    <label class="opt"><input type="radio" name="filterSp" value="ex"><span class="opt-t">띄어쓰기 제외</span></label>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <label class="fld-label" for="filterIds">적용할 입력칸 <span class="text-xs muted font-normal">(선택사항)</span></label>
+                                <input type="text" id="filterIds" class="inp" style="font-family:var(--mono)" placeholder="예: Q99TL1, Q100TL1">
+                                <span class="fld-hint">비우면 파일 안의 주관식 칸 전부에 적용합니다. 한 페이지에 <b>기타 입력칸</b>이 같이 있으면 서술형 ID 만 적어 주세요.</span>
                             </div>
                         </div>
 
@@ -1479,6 +1507,57 @@ html,body{margin:0;padding:0}
                     </div>
                 </div>
 
+                <!-- [카테고리 5] 파이핑 -->
+                <div id="category-pipe" class="hidden">
+                    <div class="eyebrow">로직 선택</div>
+                    <div class="space-y-1.5 mb-5">
+                        <div class="case-wrap">
+                            <label class="case-row case-active">
+                                <span class="case-num">01</span>
+                                <span class="case-body">
+                                    <span class="case-title">집단별 시나리오 상단 제시 <span class="case-tag">다중 파일</span></span>
+                                    <span class="case-desc">집단에 맞는 시나리오를 문항 위 네모박스에 서식 그대로 보여줌</span>
+                                </span>
+                            </label>
+                            <button type="button" class="case-man" onclick="openManual('1')" title="CASE 1 메뉴얼 보기">메뉴얼</button>
+                        </div>
+                    </div>
+                    <div class="card space-y-3">
+                        <div>
+                            <label class="fld-label" for="scN">1. 집단 수</label>
+                            <div class="flex gap-2">
+                                <input type="number" id="scN" class="inp" style="width:110px" min="1" max="60" placeholder="예: 3" onkeydown="if(event.key==='Enter')scForm()">
+                                <button type="button" class="btn btn-sm btn-line" onclick="scForm()">양식 받기 (.docx)</button>
+                            </div>
+                            <span class="fld-hint">집단 수만큼 박스가 있는 Word 양식을 드립니다. 박스마다 시나리오를 <b>집단 순서대로</b> 넣고 저장하세요.</span>
+                        </div>
+                        <div>
+                            <label class="fld-label" for="scFile">2. 작성한 양식 올리기</label>
+                            <input type="file" id="scFile" accept=".docx" onchange="if(this.files[0]) scLoadDocx(this.files[0]); this.value='';" class="w-full text-xs">
+                            <span class="fld-hint">오른쪽 화면에 끌어다 놓아도 됩니다. <b>양식 받기로 받은 파일만</b> 읽습니다. <b id="scDocName" style="color:var(--acc)"></b></span>
+                        </div>
+                        <div>
+                            <label class="fld-label" for="scRef">3. 집단 변수</label>
+                            <input type="text" id="scRef" class="inp" style="font-family:var(--mono)" placeholder="예: Q45SA">
+                            <span class="fld-hint">이 문항의 응답이 <b>1</b>이면 집단 1 시나리오, <b>2</b>이면 집단 2 시나리오가 나옵니다.</span>
+                        </div>
+                    </div>
+                    <div class="card space-y-3" style="margin-top:12px">
+                        <div>
+                            <label class="fld-label">글자 크기</label>
+                            <label class="opt"><input type="radio" name="scSize" value="fit" checked><span><span class="opt-t">설문 문항 크기에 맞추기</span><span class="opt-s">일부만 크거나 작은 글자는 그 차이를 유지합니다</span></span></label>
+                            <label class="opt"><input type="radio" name="scSize" value="word"><span><span class="opt-t">Word 크기 그대로</span><span class="opt-s">예) Word 에서 12pt 면 화면에도 12pt</span></span></label>
+                        </div>
+                        <div>
+                            <label class="fld-label" for="scLine">줄 간격</label>
+                            <select id="scLine" class="inp">
+                                <option value="">설문 기본</option><option value="1.5">1.5</option><option value="1.7" selected>1.7</option><option value="2">2.0</option>
+                            </select>
+                            <span class="fld-hint">글꼴은 설문 기본 글꼴로 나옵니다. Word 글꼴은 응답자 기기에 없을 수 있어 쓰지 않습니다.</span>
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
             <!-- 하단 공통 Buttons -->
@@ -1569,12 +1648,12 @@ html,body{margin:0;padding:0}
                 </div>
             </div>
 
-            <!-- [B] Multi File UI (최대 10개 슬롯) -->
+            <!-- [B] Multi File UI (최대 20개 슬롯) -->
             <div id="multiFileUi" class="flex-1 flex flex-col gap-4 hidden overflow-y-auto pr-2 pb-10">
                 <div class="mb-1">
                     <h3 class="text-lg font-bold text-indigo-900 flex items-center gap-2">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                        다중 파일 동시 작업 공간 (최대 10개)
+                        다중 파일 동시 작업 공간 (최대 20개)
                     </h3>
                     <div class="flex justify-between items-end gap-3">
                         <p class="text-sm muted" style="margin:0">여기에 여러 개의 HTM 또는 JS 파일을 한꺼번에 드래그 앤 드롭하시면 번호순으로 자동 배치됩니다.</p>
@@ -1585,7 +1664,31 @@ html,body{margin:0;padding:0}
                     </div>
                 </div>
                 <div id="multiSlotsContainer" class="flex flex-col gap-5">
-                    <!-- JS로 10개 슬롯 동적 생성됨 -->
+                    <!-- JS로 20개 슬롯 동적 생성됨 -->
+                </div>
+            </div>
+
+            <!-- [C] 시나리오 UI -->
+            <div id="scenUi" class="flex-1 min-h-0 hidden overflow-y-auto pr-1 pb-10">
+                <div class="eyebrow">1. 시나리오 <span id="scCnt" style="color:var(--acc)"></span></div>
+                <div id="scEmpty" class="gd-none" style="margin-bottom:18px">왼쪽에 <b>집단 수</b>를 적고 <b>양식 받기</b>를 누르세요.<br>시나리오를 넣은 양식을 이 화면에 끌어다 놓으면 여기에 나옵니다.</div>
+                <div id="scCards"></div>
+                <span class="fld-hint" style="margin-bottom:18px">내용을 고치려면 양식 파일을 고쳐 다시 올려 주세요.</span>
+
+                <div class="flex justify-between items-center" style="margin-bottom:9px;gap:10px">
+                    <div class="eyebrow" style="margin-bottom:0;flex:1">2. 시나리오를 넣을 문항 페이지 <span id="scPgCnt" style="color:var(--acc)"></span></div>
+                    <button type="button" class="btn btn-sm btn-dark" onclick="scSaveAll()">전체 저장</button>
+                </div>
+                <div id="scPages"></div>
+
+                <div id="scPvBox" class="hidden" style="margin-top:18px">
+                    <div class="eyebrow">3. 집단별 화면 확인</div>
+                    <div class="flex gap-2" style="margin-bottom:8px">
+                        <select id="scPvG" class="inp" style="width:130px" onchange="scPreview()" aria-label="집단"></select>
+                        <select id="scPvP" class="inp" style="width:220px" onchange="scPreview()" aria-label="페이지"></select>
+                    </div>
+                    <iframe id="scPvF" sandbox="" title="집단별 화면 확인" style="width:100%;height:430px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>
+                    <span class="fld-hint">만들어진 파일로 그린 확인용 화면입니다. 실제 설문의 글꼴·여백과는 조금 다릅니다.</span>
                 </div>
             </div>
 
@@ -1609,6 +1712,7 @@ html,body{margin:0;padding:0}
         let originalFileName = "";
         let noneJsFileName = ""; 
         let slideJsFileName = "";   // 슬라이드 바 검증 JS 의 원본 파일명
+        const MULTI_MAX = 20;   // 다중 파일 슬롯 수
         let multiFileNames = ["", "", "", "", "", "", "", "", "", "", ""]; // 1~10 인덱스
 
         // CASE 0 쿼터 UI 토글
@@ -1690,7 +1794,7 @@ html,body{margin:0;padding:0}
             if (!el) return;
             let html = '';
             if (currentRandomCase === '6') {
-                for (let i = 1; i <= 10; i++) {
+                for (let i = 1; i <= MULTI_MAX; i++) {
                     const v = document.getElementById('multiInput_' + i);
                     if (v && v.value.trim()) { html = v.value; break; }
                 }
@@ -1936,10 +2040,10 @@ html,body{margin:0;padding:0}
             c0UpdateSum();
         }
 
-        // 멀티 슬롯 동적 생성 (최대 10개)
+        // 멀티 슬롯 동적 생성 (최대 20개)
         const multiSlotsContainer = document.getElementById('multiSlotsContainer');
         let multiSlotsHtml = '';
-        for(let i=1; i<=10; i++) {
+        for (let i = 1; i <= MULTI_MAX; i++) {
             multiSlotsHtml += `
             <div class="border border-gray-300 rounded-lg p-4 bg-white shadow-sm flex flex-col gap-2">
                 <div class="flex justify-between items-center">
@@ -1961,15 +2065,13 @@ html,body{margin:0;padding:0}
         multiSlotsContainer.innerHTML = multiSlotsHtml;
 
         // JS 필터 관련
-        document.querySelectorAll('input[name="filterType"]').forEach(radio => {
-            radio.addEventListener('change', function() {
-                if(this.value === 'bad') {
-                    document.getElementById('filterMinLenBox').classList.add('hidden');
-                } else {
-                    document.getElementById('filterMinLenBox').classList.remove('hidden');
-                }
-            });
-        });
+        function filterSync() {
+            const L = document.getElementById('filterLen').checked, C = document.getElementById('filterCnt').checked, B = document.getElementById('filterBad').checked;
+            document.getElementById('filterMinLenBox').classList.toggle('hidden', !L && !C);
+            document.getElementById('filterMinHint').innerHTML = L ? '이 글자 수를 채워야 다음으로 넘어갑니다.' + (C ? ' 표기에도 같은 기준이 나옵니다.' : '')
+                : '비우면 지금 글자 수만 보여줍니다. 적으면 <b>안내만 하고 막지는 않습니다.</b> 막으려면 글자수 제한도 켜 주세요.';
+            document.getElementById('filterFileHint').innerHTML = '넣을 파일 : ' + ((B || L) && C ? '문항의 <b>HTM 과 JS 를 둘 다</b> 끌어다 놓으세요.' : C ? '문항의 <b>HTM</b>' : (B || L) ? '문항의 <b>JS</b>' : '<b style="color:var(--danger)">필터를 하나 이상 골라 주세요.</b>');
+        }
 
         // 환산박스 계산 옵션 관련
         document.querySelectorAll('input[name="dropCalc"]').forEach(radio => {
@@ -2288,11 +2390,7 @@ html,body{margin:0;padding:0}
                 } else {
                     blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
                 }
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url; a.download = fname; a.style.display = 'none';
-                document.body.appendChild(a); a.click();
-                setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+                oqSaveBlob(blob, fname);
             } catch (e) {
                 showBuildStatus('저장 중 오류가 났습니다: ' + e.message, 'error', true);
             }
@@ -2458,14 +2556,7 @@ html,body{margin:0;padding:0}
                 const csv = aoa.map(r => r.map(c => /[,"\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c).join(',')).join('\r\n');
                 const enc = encodeCp949(csv);
                 const blob = new Blob([enc ? enc.bytes : csv], { type: 'text/csv; charset=euc-kr' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.style.display = 'none';
-                a.href = url;
-                a.download = spec.file + '.csv';
-                document.body.appendChild(a);
-                a.click();
-                setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+                oqSaveBlob(blob, spec.file + '.csv');
                 showBuildStatus('예시 파일(' + spec.file + '.csv · ' + spec.label + ')을 내려받았습니다. ' + hint, 'ok');
             } catch (err) {
                 showBuildStatus('예시 파일을 만들지 못했습니다: ' + err.message, 'error');
@@ -2881,11 +2972,7 @@ html,body{margin:0;padding:0}
                     base = 'slide_check';
                 }
                 const fileName = base + ext;
-                const url = URL.createObjectURL(new Blob(blobData, { type: mime }));
-                const a = document.createElement('a');
-                a.style.display = 'none'; a.href = url; a.download = fileName;
-                document.body.appendChild(a); a.click();
-                setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+                oqSaveBlob(new Blob(blobData, { type: mime }), fileName);
                 showBuildStatus('검사용 JS를 <b>' + fileName + '</b> 로 저장했습니다.', 'ok', true);
             } catch (err) {
                 showBuildStatus('JS 파일 저장 중 오류가 발생했습니다: ' + err.message, 'error', true);
@@ -2990,12 +3077,15 @@ html,body{margin:0;padding:0}
             document.getElementById('tab-text').classList.remove('tab-active');
             document.getElementById('tab-likert').classList.remove('tab-active');
             document.getElementById('tab-calc').classList.remove('tab-active');
+            document.getElementById('tab-pipe').classList.remove('tab-active');
             document.getElementById('tab-' + cat).classList.add('tab-active');
             
             document.getElementById('category-random').classList.add('hidden');
             document.getElementById('category-text').classList.add('hidden');
             document.getElementById('category-likert').classList.add('hidden');
             document.getElementById('category-calc').classList.add('hidden');
+            document.getElementById('category-pipe').classList.add('hidden');
+            document.getElementById('scenUi').classList.toggle('hidden', cat !== 'pipe');
 
             const btnBuild = document.getElementById('btn-build');
             btnBuild.className = "btn btn-main w-2/3 btn-acc-" + cat;
@@ -3014,6 +3104,11 @@ html,body{margin:0;padding:0}
                 document.getElementById('category-text').classList.remove('hidden');
                 
                 selectTextCase(currentTextCase);
+            } else if(cat === 'pipe') {
+                document.getElementById('category-pipe').classList.remove('hidden');
+                document.getElementById('multiFileUi').classList.add('hidden');
+                document.getElementById('singleFileUi').classList.add('hidden');
+                scCount();
             } else if(cat === 'calc') {
                 document.getElementById('category-calc').classList.remove('hidden');
                 const il = document.getElementById('inputLabelText');
@@ -3170,6 +3265,7 @@ html,body{margin:0;padding:0}
             }
         }
 
+        filterSync();
         // 앱 초기 로드 세팅
         addLikertGroup(); addLikertGroup(); addLikertGroup();
         toggleLikertCatUI();
@@ -3332,10 +3428,13 @@ html,body{margin:0;padding:0}
 
           '2': { t:'응답 품질 필터',
             when:['주관식에 <b>단음절·자음·모음·숫자 도배</b> 같은 불량 응답을 막고 싶을 때',
-                  '최소 글자 수를 강제하고 싶을 때'],
-            fld:[['파일 첨부','문항의 <b>검증 JS 파일</b>을 넣습니다. 한 번에 10개까지 가능합니다'],
-                 ['필터 종류','불량응답 차단만 / 글자수 제한만 / 둘 다<span class="sub">두 필터는 역할이 다릅니다. <b>불량응답 차단</b>은 말이 안 되는 응답을, <b>글자수 제한</b>은 짧은 응답을 막습니다.</span>'],
-                 ['최소 글자 수','띄어쓰기 포함해 이 수 이상이어야 통과합니다.<span class="sub"><b>한 글자 응답을 막으시려면 2 이상을 넣으세요.</b> 불량응답 차단만으로는 한 글자가 막히지 않습니다.</span>']],
+                  '최소 글자 수를 강제하고 싶을 때',
+                  '입력칸 아래에 <b>지금 몇 자인지</b> 보여주고 싶을 때'],
+            fld:[['파일 첨부','불량응답 차단·글자수 제한은 문항의 <b>검증 JS</b>, 글자수 표기는 문항의 <b>HTM</b> 을 넣습니다. 함께 놓으면 알아서 나눠 처리합니다. 한 번에 20개까지 가능합니다'],
+                 ['필터 종류','불량응답 차단 / 글자수 제한 / 글자수 표기 중 <b>필요한 것을 모두</b> 고릅니다<span class="sub"><b>불량응답 차단</b>은 말이 안 되는 응답을, <b>글자수 제한</b>은 짧은 응답을 막습니다. <b>글자수 표기</b>는 보여주기만 하고 막지 않습니다.</span>'],
+                 ['글자 세는 기준','띄어쓰기 포함 / 제외. 제한과 표기에 똑같이 적용됩니다.'],
+                 ['적용할 입력칸','비우면 전부. 기타 입력칸이 같이 있는 페이지는 서술형 ID 만 적으세요.'],
+                 ['최소 글자 수','이 수 이상이어야 통과합니다.<span class="sub"><b>한 글자 응답을 막으시려면 2 이상을 넣으세요.</b> 불량응답 차단만으로는 한 글자가 막히지 않습니다.</span>']],
             out:['JS 파일의 <b>if (!TxtFn(</b> 앞에 검사 코드를 끼워 넣습니다.',
                  '파일 안의 문항 ID(Q20TS1 등)를 자동으로 찾아 전부 검사합니다.',
                  '<b>불량응답 차단이 막는 것</b> — 자음·모음만(ㅋㅋ), 숫자만(1234), 기호만(-----), 같은 글자 3번 이상 반복(아아아)'
@@ -3369,12 +3468,31 @@ html,body{margin:0;padding:0}
           '4': { t:'입력 단위 제한',
             when:['금액처럼 <b>정해진 배수</b>로만 응답을 받고 싶을 때',
                   '예) 100 단위로만 → 100, 200, 300 만 통과'],
-            fld:[['파일 첨부','문항의 <b>검증 JS 파일</b>을 넣습니다. 한 번에 10개까지 가능합니다'],
+            fld:[['파일 첨부','문항의 <b>검증 JS 파일</b>을 넣습니다. 한 번에 20개까지 가능합니다'],
                  ['허용 단위','이 숫자의 배수만 통과시킵니다.<span class="sub">1 이하를 넣으면 모든 정수가 통과되어 제한 효과가 없습니다.</span>']],
             out:['JS 파일의 <b>if (!NumTxtFn(</b> · <b>if (!NumCntFn(</b> · <b>if (!TxtFn(</b> 앞에 검사 코드를 끼워 넣습니다.',
                  '파일 안의 수치형 문항 ID(Q84TN1 등)를 자동으로 찾아 전부 검사합니다.'],
             note:'만들어진 파일은 오른쪽 위 <b>전체 저장</b> 버튼으로 한 번에 내려받을 수 있습니다.<br>'
                + '끼워 넣을 자리를 찾지 못하면 그 슬롯은 만들지 않습니다.' }
+        };
+
+        const MANUALS_PIPE = {
+          '1': { t:'집단별 시나리오 상단 제시',
+            when:['집단마다 <b>다른 시나리오</b>를 읽고 답하는 조사',
+                  '같은 시나리오를 <b>여러 페이지 상단에 계속</b> 보여줘야 할 때',
+                  '시나리오의 <b>굵기·밑줄·색·줄 띄움</b>까지 설문지와 같아야 할 때'],
+            fld:[['집단 변수','집단이 저장되는 문항 ID. 예) <b>Q45SA</b><span class="sub">응답이 1이면 집단 1, 2이면 집단 2 시나리오가 나옵니다.</span>'],
+                 ['집단 수 · 양식 받기','집단 수를 적고 누르면 <b>그 수만큼 박스가 있는 Word 양식</b>을 드립니다.<span class="sub">박스 안에 집단 순서대로 시나리오를 붙여 넣으세요. <b>원본 서식 유지</b>로 붙여 넣어야 굵기·색이 따라옵니다.</span>'],
+                 ['양식 올리기','작성한 양식을 끌어다 놓거나 고릅니다.<span class="sub"><b>양식 받기로 받은 파일만</b> 읽습니다. 박스가 비었거나 개수가 다르면 읽지 않고 알려 드립니다.</span>'],
+                 ['문항 파일','시나리오를 넣을 <b>.htm</b> 을 모두 끌어다 놓습니다. 개수 제한이 없습니다.'],
+                 ['글자 크기 · 줄 간격','기본은 설문 문항 크기에 맞춥니다.']],
+            out:['맨 위에 <b>집단 응답을 읽는 ASP</b>, 문항 바로 위에 <b>네모박스</b>가 들어갑니다. 원래 문항 코드는 바꾸지 않습니다.',
+                 '박스는 <b>가로 100%</b> 라서 PC·모바일 폭에 맞춰집니다.',
+                 '글자를 <b>양식과 한 글자씩 비교</b>해 다르면 만들지 않습니다.',
+                 '집단 값을 못 읽으면 박스를 띄우지 않습니다. 테스트 모드에서는 빨간 안내 문구가 나옵니다.',
+                 '이미 만든 파일을 다시 넣으면 <b>예전 박스를 지우고</b> 새로 넣습니다.'],
+            note:'Word 안의 <b>그림은 옮기지 않습니다.</b><br>구조파이핑처럼 <b>XML 로 제시되는 문항</b>은 htm 이 적용되지 않으니 쓰실 수 없습니다.<br>'
+               + '집단마다 한 번씩 테스트해 맞는 시나리오가 나오는지 꼭 확인하세요.' }
         };
 
         const MANUALS_CALC = {
@@ -3507,6 +3625,7 @@ html,body{margin:0;padding:0}
             const BOOK = activeCategory === 'text' ? MANUALS_TEXT
                        : activeCategory === 'likert' ? MANUALS_LIKERT
                        : activeCategory === 'calc' ? MANUALS_CALC
+                       : activeCategory === 'pipe' ? MANUALS_PIPE
                        : MANUALS;
             const m = BOOK[n];
             if (!m) return;
@@ -3593,6 +3712,8 @@ html,body{margin:0;padding:0}
                     ok = generateLikertCode();
                 } else if(activeCategory === 'calc') {
                     ok = generateCalcCode();
+                } else if(activeCategory === 'pipe') {
+                    ok = generatePipeCode();
                 }
             } catch(err) {
                 showBuildStatus('빌드 중 오류가 발생했습니다: ' + err.message, 'error');
@@ -3602,7 +3723,7 @@ html,body{margin:0;padding:0}
             // 엔진이 조용히 실패한 경우까지 붙잡는다
             const out = document.getElementById('outputHtml');
             const banner = document.getElementById('buildStatus');
-            if (!ok && banner && banner.className === 'hidden' && out && !out.value) {
+            if (!ok && activeCategory !== 'pipe' && banner && banner.className === 'hidden' && out && !out.value) {
                 showBuildStatus('결과가 만들어지지 않았습니다. 입력값을 확인해 주세요.', 'error');
             }
             if (ok) {
@@ -4233,8 +4354,9 @@ End Function
             if (!STAT_URL) return;
             try {
                 const c = GUIDE_CASES.find(x => x.cat === cat && x.no === String(no)) || {};
-                const q = '?cat=' + encodeURIComponent(c.label || cat)
-                        + '&no=' + encodeURIComponent(caseNo(cat, no))
+                const CAT_KO = { random:'랜덤 셀렉트', text:'주관식', likert:'로테이션', calc:'자동계산', pipe:'파이핑' };
+                const q = '?cat=' + encodeURIComponent(c.label || CAT_KO[cat] || cat)
+                        + '&no=' + encodeURIComponent("'" + caseNo(cat, no))
                         + '&name=' + encodeURIComponent(c.name || '')
                         + '&ver=' + encodeURIComponent(TOOL_VER)
                         + '&t=' + Date.now();
@@ -4253,7 +4375,7 @@ End Function
         //  · 암호를 바꾸려면 아래 STAT_PW 값을 새 암호의 해시로 바꾸세요.
         //    해시는 기록 화면의 [암호 해시 만들기] 로 구할 수 있습니다.
         // ═══════════════════════════════════════════════════════════
-        const TOOL_VER = 'v11.1';
+        const TOOL_VER = 'v11.4';
         const STAT_KEY = 'OQ70_STAT_v1';
         let STAT_PW = 578595637;          // 기본 암호 : (배포본에서 평문 삭제)
 
@@ -4559,8 +4681,8 @@ End Function
             why:'수치 입력칸을 <b>좌우로 끄는 막대</b>로 바꿀 때. 온도계·점수 척도에 씁니다.',
             keys:['슬라이드','바','막대','온도계','드래그','점수','척도'] },
           { cat:'text', label:'주관식', no:'2', name:'응답 품질 필터',
-            why:'주관식에 <b>단음절·자음·기호 도배</b>를 막거나 <b>최소 글자 수</b>를 강제할 때.',
-            keys:['불량','도배','품질','필터','글자수','최소','ㅁㅁㅁ','기호'] },
+            why:'주관식에 <b>단음절·자음·기호 도배</b>를 막거나 <b>최소 글자 수</b>를 강제하고, <b>글자 수를 화면에 표기</b>할 때.',
+            keys:['글자','표기','표시','실시간','서술형','불량','도배','품질','필터','글자수','최소','ㅁㅁㅁ','기호'] },
           { cat:'text', label:'주관식', no:'3', name:'드롭다운으로 변환',
             why:'입력칸을 <b>목록에서 고르게</b> 바꿀 때. 연도·월 같은 숫자 범위, 지역·브랜드 같은 목록 모두.',
             keys:['드롭다운','선택','목록','연도','월','날짜','지역','브랜드','종속'] },
@@ -4583,7 +4705,11 @@ End Function
 
           { cat:'calc', label:'자동계산', no:'1', name:'계산식 자동 표시',
             why:'응답자가 숫자를 넣으면 <b>그 자리에서 계산 결과</b>를 보여줄 때.',
-            keys:['계산','자동','환산','금액','개월','곱하기','수식'] }
+            keys:['계산','자동','환산','금액','개월','곱하기','수식'] },
+
+          { cat:'pipe', label:'파이핑', no:'1', name:'집단별 시나리오 상단 제시',
+            why:'집단에 맞는 <b>긴 시나리오</b>를 여러 페이지 위에 <b>네모박스</b>로 보여줄 때. Word 양식에 넣은 서식을 그대로 옮깁니다.',
+            keys:['시나리오','파이핑','집단','박스','상단','제시','조건','실험','워드','서식'] }
         ];
 
         const GUIDE_TREE = {
@@ -4591,7 +4717,8 @@ End Function
             { t:'보기를 자동으로 찍어주기', s:'쿼터 배정 · 랜덤 추출', go:'r1' },
             { t:'입력칸 모양이나 응답 제한 바꾸기', s:'슬라이드 바 · 드롭다운 · 응답 필터', go:'t1' },
             { t:'보여주는 순서를 다루기', s:'섞기 · 앞 순서 따라가기 · 열 감추기', go:'l1' },
-            { t:'입력한 값으로 계산해 보여주기', s:'', hit:['calc','1'] } ] },
+            { t:'입력한 값으로 계산해 보여주기', s:'', hit:['calc','1'] },
+            { t:'집단에 맞는 시나리오를 문항 위에 보여주기', s:'여러 페이지에 한꺼번에', hit:['pipe','1'] } ] },
 
           r1: { q:'뽑을 후보를 앞 문항 응답으로 제한하나요?', opts:[
             { t:'아니오 — 모든 보기가 후보', s:'참조 문항 없이 전체에서 배정', go:'r2' },
@@ -4618,7 +4745,7 @@ End Function
           t1: { q:'입력칸을 어떻게 하시나요?', opts:[
             { t:'좌우로 끄는 막대로 바꾸기', s:'온도계·점수 척도', hit:['text','1'] },
             { t:'목록이나 범위에서 고르게 바꾸기', s:'연도·월, 지역·브랜드 목록', hit:['text','3'] },
-            { t:'이상한 응답을 막기', s:'도배·짧은 응답 차단', hit:['text','2'] },
+            { t:'이상한 응답을 막거나 글자 수 보여주기', s:'도배·짧은 응답 차단, 글자 수 표기', hit:['text','2'] },
             { t:'정해진 배수로만 받기', s:'예) 100 단위', hit:['text','4'] } ] },
 
           l1: { q:'순서를 어떻게 다루시나요?', opts:[
@@ -6265,6 +6392,47 @@ End Function
             return true;
         }
 
+        function filterIsHtm(c) { return /class="ISAS5"|<(?:textarea|table|input|div)\b/i.test(c); }
+        // 입력칸 아래 글자 수 표기. 응답 저장에는 관여하지 않는다.
+        function filterCounter(code, ids, min, ex, spTxt) {
+            code = code.replace(/\r\n/g, '\n').replace(/\n?<!-- \[@@70 글자수 표기\] -->[\s\S]*?<!-- \[@@70 글자수 표기 끝\] -->/, '');
+            const js = `
+<!-- [@@70 글자수 표기] -->
+<style type="text/css">
+.oqCnt70 { display: block; margin-top: 6px; font-size: 13px; font-weight: normal; font-style: normal; text-decoration: none; text-align: left; color: ${min ? '#C92A2A' : '#495057'}; }
+.oqCnt70.ok { color: #2B8A3E; }
+</style>
+<script type="text/javascript">
+(function () {
+	var IDS = ${JSON.stringify(ids)}, MIN = ${min};
+	function len(v) { v = (v || "").replace(/^\\s+|\\s+$/g, ""); return ${ex ? 'v.replace(/\\s/g, "").length' : 'v.length'}; }
+	function show(id) {
+		var t = document.getElementById(id) || document.getElementsByName(id)[0];
+		if (!t || t.type == "hidden") return;
+		var d = document.getElementById("oqCnt70_" + id);
+		if (!d) {
+			d = document.createElement("div"); d.id = "oqCnt70_" + id; d.className = "oqCnt70";
+			t.parentNode.insertBefore(d, t.nextSibling);
+		}
+		var n = len(t.value), h = "입력한 글자 수 <b>" + n + "</b>자";
+		if (MIN) h += " / 최소 " + MIN + "자";
+		h += " (${spTxt})";
+		if (MIN) h += n >= MIN ? " · 완료" : " · " + (MIN - n) + "자 더 입력해 주세요";
+		if (d.innerHTML != h) d.innerHTML = h;
+		d.className = "oqCnt70" + (MIN && n >= MIN ? " ok" : "");
+	}
+	function all() { for (var i = 0; i < IDS.length; i++) show(IDS[i]); }
+	var ev = ["input", "keyup", "change", "paste", "cut", "compositionend"];
+	for (var i = 0; i < ev.length; i++) document.addEventListener(ev[i], function () { setTimeout(all, 0); }, true);
+	all();
+	setInterval(all, 500);
+})();
+<\/script>
+<!-- [@@70 글자수 표기 끝] -->
+`;
+            return code.replace(/\s+$/, '') + js;
+        }
+
         function generateTextCode() {
             try {
                 if (currentTextCase === '5') return generateNoneButton();
@@ -6307,8 +6475,10 @@ End Function
                         showBuildStatus('원본에서 <b>수치형 문항 ID</b>를 찾지 못했습니다. 문항 파일이 맞는지 확인해 주세요.', 'error');
                         return false;
                     }
-                    const baseQ = nameMatch[1]; 
-                    const targetQ = baseQ.endsWith('TS1') ? baseQ : baseQ + "TS1"; 
+                    // [v11.2] 원본 입력칸 이름을 그대로 쓴다 (TS·TN 모두). 예전에는 TN 원본에서 Q92TN1TS1 처럼 없는 이름이 만들어졌다.
+                    const nmFull = code.match(/name="([A-Z0-9_]+?)(TS|TN)(\d+)"/i);
+                    const baseQ = nmFull ? nmFull[1] : nameMatch[1];
+                    const targetQ = nmFull ? (nmFull[1] + nmFull[2] + nmFull[3]) : (baseQ.endsWith('TS1') ? baseQ : baseQ + "TS1");
 
                     const skinEl = document.querySelector('input[name="slideSkin"]:checked');
                     const sSkin = skinEl ? skinEl.value : 'basic';
@@ -6394,9 +6564,9 @@ End Function
 
                         const srcJs = document.getElementById('slideJsIn').value;
                         if (srcJs.trim()) {
-                            if (/if\s*\(\s*!\s*TxtFn/.test(srcJs)) {
+                            if (/if\s*\(\s*!\s*(NumTxtFn|NumCntFn|TxtFn)/.test(srcJs)) {
                                 document.getElementById('slideJsOut').value =
-                                    srcJs.replace(/(if\s*\(\s*!\s*TxtFn)/, itc + '$1');
+                                    srcJs.replace(/(if\s*\(\s*!\s*(NumTxtFn|NumCntFn|TxtFn))/, itc + '$1');
                                 jsMode = 'inject';
                             } else {
                                 vWarn('넣어 주신 검증 JS 에서 <b>if (!TxtFn(</b> 을 찾지 못했습니다. '
@@ -6448,21 +6618,38 @@ End Function
                         + (needMove ? ' &nbsp;·&nbsp; <b>검사 JS ' + (jsMode === 'inject' ? '끼워넣기 완료' : '함수 형태 생성') + '</b> (오른쪽 아래)' : ''), 'ok');
 
                 } else if (currentTextCase === '2') {
-                    // [CASE 2: JS 주관식 응답 품질 필터 다중 10개 처리 엔진]
-                    const filterType = document.querySelector('input[name="filterType"]:checked').value;
+                    // [CASE 2: JS 주관식 응답 품질 필터 다중 파일 처리 엔진]
+                    const fBad = document.getElementById('filterBad').checked, fLen = document.getElementById('filterLen').checked, fCnt = document.getElementById('filterCnt').checked;
+                    const fEx = document.querySelector('input[name="filterSp"]:checked').value === 'ex';
+                    const spTxt = fEx ? '띄어쓰기 제외' : '띄어쓰기 포함';
                     const rawLen = document.getElementById('filterMinLen').value.trim();
-                    const minLen = document.getElementById('filterMinLen').value || 5; 
-                    if (filterType !== 'bad') {
+                    const minLen = fLen ? (rawLen || 5) : (rawLen || 0);
+                    const onlyIds = document.getElementById('filterIds').value.toUpperCase().split(/[,\s]+/).filter(x => x);
+                    const hasJ = [], hasH = [];
+                    for (let j = 1; j <= MULTI_MAX; j++) {
+                        const c0 = document.getElementById(`multiInput_${j}`).value;
+                        if (c0.trim()) (filterIsHtm(c0) ? hasH : hasJ).push(j);
+                    }
+                    if (!fBad && !fLen && !fCnt) vErr('적용할 필터를 <b>하나 이상</b> 골라 주세요.');
+                    onlyIds.forEach(x => { if (!/^Q\d{1,4}T[SAL]\d{1,4}$/.test(x)) vErr('적용할 입력칸 <b>' + x.replace(/</g, '&lt;') + '</b> 의 형식을 확인해 주세요. 예) Q99TL1'); });
+                    if (rawLen && (!/^\d+$/.test(rawLen) || Number(rawLen) < 1)) vErr('최소 글자 수는 1 이상의 숫자로 적어 주세요.');
+                    if (fCnt && !hasH.length && hasJ.length) vErr('<b>글자수 표기</b>는 문항의 <b>HTM 파일</b>에 들어갑니다. HTM 을 함께 끌어다 놓아 주세요.');
+                    if ((fBad || fLen) && !hasJ.length && hasH.length) vErr('<b>불량응답 차단 · 글자수 제한</b>은 문항의 <b>JS 파일</b>에 들어갑니다. JS 를 함께 끌어다 놓거나, 글자수 표기만 골라 주세요.');
+                    if (!fCnt && hasH.length && hasJ.length) vWarn('글자수 표기를 끈 상태라 <b>HTM 파일은 만들지 않았습니다.</b>');
+                    if (!fBad && !fLen && hasJ.length && hasH.length) vWarn('글자수 표기만 골라서 <b>JS 파일은 만들지 않았습니다.</b> 원본을 그대로 쓰시면 됩니다.');
+                    if (fLen) {
                         if (!rawLen) vWarn('최소 글자 수가 비어 있어 <b>5자</b>로 진행합니다.');
                         else if (Number(rawLen) < 2) vWarn('최소 글자 수가 <b>' + rawLen + '자</b>입니다. 사실상 제한이 없습니다.');
-                        else if (Number(rawLen) > 50) vWarn('최소 글자 수가 <b>' + rawLen + '자</b>로 많습니다. 응답자가 통과하기 어려울 수 있습니다.');
-                    }
+                        else if (Number(rawLen) > 200) vWarn('최소 글자 수가 <b>' + rawLen + '자</b>로 많습니다. 응답자가 통과하기 어려울 수 있습니다.');
+                    } else if (fCnt && rawLen) vWarn('<b>글자수 제한</b>을 켜지 않아, 최소 글자 수는 화면에 안내만 되고 <b>막지는 않습니다.</b>');
+                    if (vStop()) return false;
                     
                     let processedCount = 0;
                     let blockedSlots = [];
                     let noIdSlots = [];
+                    let madeH = 0, madeJ = 0;
 
-                    for(let j=1; j<=10; j++) {
+                    for (let j = 1; j <= MULTI_MAX; j++) {
                         let code = document.getElementById(`multiInput_${j}`).value.trim();
                         if(!code) {
                             document.getElementById(`multiOutput_${j}`).value = "";
@@ -6470,18 +6657,28 @@ End Function
                         }
                         processedCount++;
 
+                        const isHtm = filterIsHtm(code);
+                        if (isHtm ? !fCnt : (!fBad && !fLen)) { document.getElementById(`multiOutput_${j}`).value = ''; continue; }
                         const regex = /Q\d{1,4}T[SAL]\d{1,4}/g;
-                        let matches = code.match(regex);
+                        // HTM 은 실제 입력칸(input·textarea)의 이름에서만 찾는다
+                        let matches = isHtm ? (code.match(/<(?:textarea|input)\b[^>]*\bname="Q\d{1,4}T[SAL]\d{1,4}"/gi) || []).map(x => x.match(/name="([^"]+)"/i)[1]) : code.match(regex);
                         let targets = [];
                         if(matches) {
                             targets = [...new Set(matches)]; 
                         }
+                        if (onlyIds.length) targets = targets.filter(x => onlyIds.indexOf(x) >= 0);
 
                         if(targets.length === 0) {
                             noIdSlots.push(j);
                             document.getElementById(`multiOutput_${j}`).value = '';
                             continue;
                         }
+                        if (isHtm) {
+                            document.getElementById(`multiOutput_${j}`).value = filterCounter(code, targets, Number(minLen), fEx, spTxt);
+                            madeH++;
+                            continue;
+                        }
+                        madeJ++;
 
                         let interceptor = `\r\n// --- [@@70 응답 품질 필터링 자동화 로직] ---\r\n`;
                         interceptor += `var targets = ${JSON.stringify(targets)};\r\n`;
@@ -6492,7 +6689,7 @@ End Function
                         interceptor += `    if(txt != '') {\r\n`;
 
                         // 불량 응답 검사 : 단음절 · 자음/모음 · 숫자 도배 · 기호 도배 · 같은 글자 반복
-                        if (filterType === 'bad' || filterType === 'both') {
+                        if (fBad) {
                             interceptor += `        var chk = txt.replace(/\\s/g, '');\r\n`;
                             interceptor += `        if( /^[\u3131-\u318E]+$/.test(chk)\r\n`;
                             interceptor += `         || /^[0-9]+$/.test(chk)\r\n`;
@@ -6504,9 +6701,9 @@ End Function
                             interceptor += `        }\r\n`;
                         }
 
-                        if (filterType === 'len' || filterType === 'both') {
-                            interceptor += `        if(txt.length < ${minLen}) {\r\n`;
-                            interceptor += `            alert('최소 ${minLen}자 이상 입력해 주십시오');\r\n`;
+                        if (fLen) {
+                            interceptor += `        if(${fEx ? "txt.replace(/\\s/g, '').length" : 'txt.length'} < ${minLen}) {\r\n`;
+                            interceptor += `            alert('최소 ${minLen}자 이상 입력해 주십시오${fEx ? ' (띄어쓰기 제외)' : ''}');\r\n`;
                             interceptor += `            obj.focus();\r\n`;
                             interceptor += `            return false;\r\n`;
                             interceptor += `        }\r\n`;
@@ -6542,8 +6739,8 @@ End Function
                         return false;
                     }
                     if (!blockedSlots.length && !noIdSlots.length) {
-                        const ft = { bad:'불량응답 차단', len:'글자수 제한', both:'불량응답 + 글자수' }[filterType];
-                        showBuildStatus('빌드 완료 &nbsp;·&nbsp; 응답 품질 필터 &nbsp;·&nbsp; <b>' + processedCount + '개</b> 파일 &nbsp;·&nbsp; ' + ft, 'ok');
+                        const ft = [fBad ? '불량응답 차단' : '', fLen ? '글자수 제한 ' + minLen + '자' : '', fCnt ? '글자수 표기' : ''].filter(x => x).join(' + ');
+                        showBuildStatus('빌드 완료 &nbsp;·&nbsp; 응답 품질 필터 &nbsp;·&nbsp; <b>' + (madeH + madeJ) + '개</b> 파일 (HTM ' + madeH + ' · JS ' + madeJ + ') &nbsp;·&nbsp; ' + ft, 'ok');
                     }
 
                 } else if (currentTextCase === '3') {
@@ -6692,7 +6889,7 @@ End Function
                     let blockedSlots4 = [];
                     let noIdSlots4 = [];
 
-                    for(let j=1; j<=10; j++) {
+                    for (let j = 1; j <= MULTI_MAX; j++) {
                         let code = document.getElementById(`multiInput_${j}`).value.trim();
                         if(!code) {
                             document.getElementById(`multiOutput_${j}`).value = "";
@@ -6849,6 +7046,23 @@ End Function
         // 진행중(종료코드 없음) 조건
         const PEND_COND = "( exitdetailcode is null or exitdetailcode = '' )";
 
+
+        // [v11.2] 자동 배정 문항 : 이미 배정된 값이 있으면 다시 뽑지 않는다.
+        //  이전 페이지로 갔다 오면 새로 추첨되어 뒤 페이지 파이핑과 데이터가 어긋나던 문제를 막는다. (단수 rndNum 방식만)
+        function oqKeepPrev(asp, q) {
+            if (!q || asp.indexOf('rndNum = ""') < 0) return asp;
+            const k = asp.lastIndexOf('%>');
+            if (k < 0) return asp;
+            const NL = '\r\n';
+            let b = NL + "' [기존 배정 유지] 이미 배정된 값이 있으면 그대로 쓴다 (이전 페이지 왕복 시 재추첨 방지)" + NL;
+            b += 'keepVal = ""' + NL;
+            b += 'sql_keep = "SELECT AnsValue FROM " & tblName & " WHERE SurveyID = \'" & TxtSurveyID & "\' AND panelid = \'" & request("TxtPanelID") & "\' and ANSNO = \'' + q + '\' "' + NL;
+            b += 'Set rs_keep = Server.CreateObject("ADODB.Recordset")' + NL + 'rs_keep.open sql_keep, i_db,1,3' + NL;
+            b += 'If Not rs_keep.EOF Then keepVal = Trim(rs_keep("AnsValue") & "")' + NL;
+            b += 'Set rs_keep = Nothing' + NL;
+            b += 'If keepVal <> "" And IsNumeric(keepVal) Then rndNum = CStr(CLng(keepVal))' + NL;
+            return asp.slice(0, k) + b + asp.slice(k);
+        }
         function generateRandomCode() {
             try {
                 const maxCount = parseInt(document.getElementById('maxCount').value) || 1;
@@ -6981,7 +7195,7 @@ End Function
                         modifiedHtml += `\r\n\r\n<DIV id = JS_load return = "true">\r\ndocument.all["smtBtn"].click();\r\n</DIV>`;
                     }
 
-                    document.getElementById('outputHtml').value = asp + modifiedHtml;
+                    document.getElementById('outputHtml').value = oqKeepPrev(asp, curQ) + modifiedHtml;
                     showBuildStatus('빌드 완료 &nbsp;·&nbsp; 문항 <b>' + curQ + '</b> &nbsp;·&nbsp; 집단 <b>' + maxOpt0 + '개</b>'
                         + ' &nbsp;·&nbsp; 목표 합계 <b>' + targets.reduce((a, b) => a + b, 0) + '명</b>'
                         + ' &nbsp;·&nbsp; ' + (qType === 'equal' ? '균등' : '비균등') + ' 할당', 'ok');
@@ -7113,7 +7327,7 @@ End Function
                     if (!mh7.includes('id = JS_load') && !mh7.includes('id="JS_load"')) {
                         mh7 += `\r\n\r\n<DIV id = JS_load return = "true">\r\ndocument.all["smtBtn"].click();\r\n</DIV>`;
                     }
-                    document.getElementById('outputHtml').value = a7 + mh7;
+                    document.getElementById('outputHtml').value = oqKeepPrev(a7, curQ7) + mh7;
                     const gT = [];
                     for (let g = 0; g < nG; g++) gT.push(C7.rows.reduce((a, r) => a + (r.tg[g] || 0), 0));
                     showBuildStatus('빌드 완료 &nbsp;·&nbsp; 교차 쿼터 지정 &nbsp;·&nbsp; 문항 <b>' + curQ7 + '</b>'
@@ -7125,7 +7339,7 @@ End Function
                 if (currentRandomCase === '6') {
                     const refQ = document.getElementById('refQ').value.trim();
                     const filled6 = [];
-                    for (let j = 1; j <= 10; j++) if (document.getElementById(`multiInput_${j}`).value.trim()) filled6.push(j);
+                    for (let j = 1; j <= MULTI_MAX; j++) if (document.getElementById(`multiInput_${j}`).value.trim()) filled6.push(j);
                     if (!filled6.length) vErr('작업할 원본 코드를 넣어 주세요. 문항 파일을 오른쪽 화면에 끌어다 놓으세요.');
                     if (!refQ) vErr('<b>참조 문항</b>을 입력해 주세요. 예) Q17MA');
                     else if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(refQ))
@@ -7141,7 +7355,7 @@ End Function
                     let isFirstValid = true;
                     let processedCount = 0;
 
-                    for(let j=1; j<=10; j++) {
+                    for (let j = 1; j <= MULTI_MAX; j++) {
                         const html = document.getElementById(`multiInput_${j}`).value.trim();
                         if(!html) {
                             document.getElementById(`multiOutput_${j}`).value = "";
@@ -7234,7 +7448,7 @@ End Function
                             modifiedHtml += `\r\n\r\n<DIV id = JS_load return = "true">\r\ndocument.all["smtBtn"].click();\r\n</DIV>`;
                         }
 
-                        document.getElementById(`multiOutput_${j}`).value = asp + modifiedHtml;
+                        document.getElementById(`multiOutput_${j}`).value = oqKeepPrev(asp, curQ) + modifiedHtml;
                         autoExcQs.push(curQ);
                         isFirstValid = false;
                     }
@@ -7534,7 +7748,7 @@ End Function
                     modifiedHtml += `\r\n\r\n<DIV id = JS_load return = "true">\r\ndocument.all["smtBtn"].click();\r\n</DIV>`;
                 }
 
-                document.getElementById('outputHtml').value = asp + modifiedHtml;
+                document.getElementById('outputHtml').value = oqKeepPrev(asp, curQ) + modifiedHtml;
                 const rlbl = { '1':'쿼터가 BY 일 때', '2':'앞 문항 선택 보기 중 MAX 선택',
                                '3':'앞 문항 선택 보기 중 MAX 선택 + 필수',
                                '4':'필수 보기가 걸리면 MAX 개수 늘리기',
@@ -7590,7 +7804,7 @@ End Function
                     const c7w = document.getElementById('c7GridBox');
                     if(c7w) { c7w.classList.add('hidden'); }
 
-                    for(let i=1; i<=10; i++) {
+                    for (let i = 1; i <= MULTI_MAX; i++) {
                         const mIn = document.getElementById(`multiInput_${i}`);
                         const mOut = document.getElementById(`multiOutput_${i}`);
                         const mDisp = document.getElementById(`multiFileNameDisplay_${i}`);
@@ -7611,9 +7825,9 @@ End Function
                     document.getElementById('slideCenterTxt').value = '';
                     document.getElementById('slideRightTxt').value = '';
                     document.getElementById('slideUnit').value = '';
-                    document.getElementById('slideNeedMove').checked = false;
+                    document.getElementById('slideNeedMove').checked = true;   // [v11.2] 기본 켬 : 안 움직이면 시작값이 응답으로 저장되는 것을 막는다
                     document.getElementById('slideMoveMsg').value = '슬라이드 바를 움직여 응답해 주십시오.';
-                    document.getElementById('slideMoveMsgBox').classList.add('hidden');
+                    document.getElementById('slideMoveMsgBox').classList.remove('hidden');
                     document.getElementById('slideJsOut').value = '';
                     document.getElementById('slideJsIn').value = '';
                     document.getElementById('slideJsFile').value = '';
@@ -7623,12 +7837,14 @@ End Function
                     switchSlideSkin('basic');
                     switchSlideInit('center');
                     document.getElementById('filterMinLen').value = '';
-                    const badOpt = document.querySelector('input[value="bad"]');
-                    if(badOpt) badOpt.checked = true;
-                    const lenBox = document.getElementById('filterMinLenBox');
-                    if(lenBox) lenBox.classList.add('hidden');
+                    document.getElementById('filterIds').value = '';
+                    document.getElementById('filterBad').checked = true;
+                    document.getElementById('filterLen').checked = false;
+                    document.getElementById('filterCnt').checked = false;
+                    document.querySelector('input[name="filterSp"][value="in"]').checked = true;
+                    filterSync();
                     
-                    for(let i=1; i<=10; i++) {
+                    for (let i = 1; i <= MULTI_MAX; i++) {
                         const mIn = document.getElementById(`multiInput_${i}`);
                         const mOut = document.getElementById(`multiOutput_${i}`);
                         const mDisp = document.getElementById(`multiFileNameDisplay_${i}`);
@@ -7670,6 +7886,9 @@ End Function
                     const mb = document.getElementById('optMapperBox'); if(mb) mb.classList.add('hidden');
                     const dn = document.querySelector('input[name="strDep"][value="none"]'); if(dn) dn.checked = true;
                     renderOptionMapper();
+                }
+                else if (activeCategory === 'pipe') {
+                    scReset();
                 }
                 else if (activeCategory === 'calc') {
                     document.getElementById('inputHtml').value = '';
@@ -7779,7 +7998,7 @@ End Function
         // 다중 파일 슬롯의 결과를 한 번에 저장한다 (브라우저가 막지 않도록 순차 처리)
         function downloadAllMulti() {
             const list = [];
-            for (let i = 1; i <= 10; i++) {
+            for (let i = 1; i <= MULTI_MAX; i++) {
                 const out = document.getElementById('multiOutput_' + i);
                 if (out && out.value && out.value.trim()) list.push({ id: 'multiOutput_' + i, name: multiFileNames[i] });
             }
@@ -7788,6 +8007,7 @@ End Function
                 return;
             }
             showBuildStatus('<b>' + list.length + '개</b> 파일을 저장합니다. 브라우저가 여러 개 내려받기를 물으면 <b>허용</b>해 주세요.', 'ok', true);
+            if (OQ_DL) { oqSaveBatch(() => list.forEach(x => downloadHtm(x.id, x.name)), '수작업_문항_' + list.length + '개.zip'); return; }
             let k = 0;
             const step = () => {
                 if (k >= list.length) {
@@ -7799,6 +8019,39 @@ End Function
                 setTimeout(step, 350);
             };
             step();
+        }
+
+        // 파일 저장. claude.ai 화면 안에서는 그 화면의 저장 기능을, 내려받은 빌더에서는 브라우저 저장을 쓴다.
+        let OQ_DL = null;
+        if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { OQ_DL = d; }).catch(() => {});
+        let OQ_BATCH = null;
+        function oqDlSave(blob, name) {
+            OQ_DL.save({ filename: name, data: blob }).catch(e => {
+                showBuildStatus(e && e.code === 'declined' ? '저장을 취소했습니다.' : '<b>' + String(name).replace(/</g, '&lt;') + '</b> 을 저장하지 못했습니다. 내려받은 빌더 파일(.htm)에서 다시 저장해 주세요.', 'warn', true);
+            });
+        }
+        function oqDlZip(list, name) {
+            Promise.all(list.map(x => x[1].arrayBuffer().then(b => [x[0], new Uint8Array(b)])))
+                .then(f => oqDlSave(scZip(f, 'application/zip'), name));
+        }
+        // 여러 파일을 한 번에 저장할 때 : 하나로 묶는다
+        function oqSaveBatch(run, name) {
+            OQ_BATCH = [];
+            try { run(); } finally { const L = OQ_BATCH; OQ_BATCH = null; if (L.length) oqDlZip(L, name); }
+            showBuildStatus('파일을 <b>' + name + '</b> 하나로 묶어 저장합니다. 압축을 풀어 쓰시면 됩니다.', 'ok', true);
+        }
+        function oqSaveBlob(blob, name) {
+            if (OQ_BATCH) { OQ_BATCH.push([name, blob]); return; }
+            if (OQ_DL) {
+                // 이 화면은 .htm · .js 를 바로 저장하지 못해 zip 으로 묶어 준다
+                if (/\.(docx|xlsx|csv|txt|zip)$/i.test(name)) oqDlSave(blob, name);
+                else oqDlZip([[name, blob]], name.replace(/\.[^.]+$/, '') + '.zip');
+                return;
+            }
+            const url = URL.createObjectURL(blob), a = document.createElement('a');
+            a.style.display = 'none'; a.href = url; a.download = name;
+            document.body.appendChild(a); a.click();
+            setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
         }
 
         function downloadHtm(targetId, targetFileName) {
@@ -7816,7 +8069,7 @@ End Function
 
             try {
                 let blobData = [code];
-                let expectedExt = (activeCategory === 'text' && (currentTextCase === '2' || currentTextCase === '4')) ? '.js' : '.htm';
+                let expectedExt = (activeCategory === 'text' && (currentTextCase === '2' || currentTextCase === '4') && !(currentTextCase === '2' && filterIsHtm(code))) ? '.js' : '.htm';
                 let mimeType = (expectedExt === '.js') ? 'text/javascript; charset=euc-kr' : 'text/html; charset=euc-kr';
                 showBuildStatus('');
 
@@ -7847,10 +8100,6 @@ End Function
                     return;
                 }
 
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.style.display = 'none'; 
-                
                 let fileName = targetFileName;
                 if (!fileName) {
                     const timeStr = new Date().toISOString().replace(/[:.]/g, '').slice(0,15);
@@ -7863,14 +8112,7 @@ End Function
                     }
                 }
                 
-                a.href = url;
-                a.download = fileName; 
-                document.body.appendChild(a);
-                a.click();
-                setTimeout(() => {
-                    document.body.removeChild(a);
-                    window.URL.revokeObjectURL(url);
-                }, 200);
+                oqSaveBlob(blob, fileName);
 
             } catch (err) {
                 showBuildStatus('파일 저장 중 오류가 발생했습니다: ' + err.message, 'error', true);
@@ -7907,6 +8149,7 @@ End Function
             dragOverlay.classList.add('hidden');
 
             if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                if (activeCategory === 'pipe') { scDropFiles(e.dataTransfer.files); return; }
                 if((activeCategory === 'random' && currentRandomCase === '6') || 
                    (activeCategory === 'text' && (currentTextCase === '2' || currentTextCase === '4'))) {
                     let files = Array.from(e.dataTransfer.files).filter(f => f.name.toLowerCase().match(/\.(html?|js)$/));
@@ -7924,7 +8167,7 @@ End Function
                         reader.readAsArrayBuffer(f);
                     }))).then(results => {
                         results.forEach((res, index) => {
-                            if(index < 10) {
+                            if(index < MULTI_MAX) {
                                 document.getElementById(`multiInput_${index+1}`).value = res.content;
                                 multiFileNames[index+1] = res.name;
                                 const disp = document.getElementById(`multiFileNameDisplay_${index+1}`);
@@ -8018,6 +8261,645 @@ End Function
             }
         });
     
+        // ═══════════════════════════════════════════════════════════
+        //  [엔진 5] 파이핑 - 집단에 맞는 시나리오를 문항 상단 네모박스에 제시  (v11.3)
+        //   빌더가 만들어 준 양식(.docx)의 박스만 읽는다. 글자·굵기·밑줄·색·빈 줄을 그대로 옮긴다.
+        // ═══════════════════════════════════════════════════════════
+        const SC_MARK = 'OQ70_SCENARIO_';   // 양식 박스에 심어 두는 표시 (Word 표의 대체 텍스트 제목)
+        const SC_MAXG = 60;
+        let SC_LIST = [];     // { id, num, src(원본 글자) }
+        let SC_PAGES = [];    // { name, enc, text, out, msg }
+        let SC_SEQ = 0;
+
+        // ── 집단 수만큼 박스가 있는 양식(.docx) 만들기 ──
+        function scZip(files, mime) {
+            const T = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; }
+            const crc = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+            const parts = [], cen = []; let off = 0;
+            files.forEach(f => {
+                const nm = new TextEncoder().encode(f[0]), d = typeof f[1] === 'string' ? new TextEncoder().encode(f[1]) : f[1], c = crc(d);
+                const h = new DataView(new ArrayBuffer(30)), e = new DataView(new ArrayBuffer(46));
+                h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x800, true); h.setUint16(12, 0x21, true); h.setUint32(14, c, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true);
+                e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); e.setUint16(6, 20, true); e.setUint16(8, 0x800, true); e.setUint16(14, 0x21, true); e.setUint32(16, c, true); e.setUint32(20, d.length, true); e.setUint32(24, d.length, true); e.setUint16(28, nm.length, true); e.setUint32(42, off, true);
+                parts.push(new Uint8Array(h.buffer), nm, d); cen.push(new Uint8Array(e.buffer), nm);
+                off += 30 + nm.length + d.length;
+            });
+            const cs = cen.reduce((a, x) => a + x.length, 0), z = new DataView(new ArrayBuffer(22));
+            z.setUint32(0, 0x06054b50, true); z.setUint16(8, files.length, true); z.setUint16(10, files.length, true); z.setUint32(12, cs, true); z.setUint32(16, off, true);
+            return new Blob([...parts, ...cen, new Uint8Array(z.buffer)], { type: mime || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+        }
+        function scFormBlob(n) {
+            const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+            const p = (t, o) => '<w:p><w:pPr>' + (o && o.keep ? '<w:keepNext/>' : '') + '</w:pPr>' + (t ? '<w:r><w:rPr>' + (o && o.b ? '<w:b/>' : '') + (o && o.c ? '<w:color w:val="' + o.c + '"/>' : '') + (o && o.z ? '<w:sz w:val="' + o.z + '"/><w:szCs w:val="' + o.z + '"/>' : '') + '</w:rPr><w:t xml:space="preserve">' + scEsc(t) + '</w:t></w:r>' : '') + '</w:p>';
+            const bd = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(k => '<w:' + k + ' w:val="single" w:sz="8" w:space="0" w:color="000000"/>').join('');
+            let b = p('시나리오 양식 (집단 ' + n + '개)', { b: 1, z: 32 })
+                + p('아래 박스 안에 집단별 시나리오를 순서대로 붙여 넣고 저장한 뒤, 코드 빌더에 다시 올려 주세요.', { c: '595959', z: 20 })
+                + p('설문지에서 복사해 원본 서식 유지로 붙여 넣으면 굵기·밑줄·색·빈 줄이 그대로 들어갑니다.', { c: '595959', z: 20 })
+                + p('박스 밖에 적은 글은 읽지 않습니다. 박스를 지우거나 새로 만들지 마세요.', { c: 'C00000', z: 20 });
+            for (let i = 1; i <= n; i++)
+                b += p('') + p('[집단 ' + i + ']', { b: 1, c: '1F3C88', z: 24, keep: 1 })
+                    + '<w:tbl><w:tblPr><w:tblW w:w="9600" w:type="dxa"/><w:tblBorders>' + bd + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="100" w:type="dxa"/><w:left w:w="140" w:type="dxa"/><w:bottom w:w="100" w:type="dxa"/><w:right w:w="140" w:type="dxa"/></w:tblCellMar>'
+                    + '<w:tblCaption w:val="' + SC_MARK + i + '"/></w:tblPr><w:tblGrid><w:gridCol w:w="9600"/></w:tblGrid><w:tr><w:trPr><w:trHeight w:val="1900" w:hRule="atLeast"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="9600" w:type="dxa"/></w:tcPr>' + p('') + '</w:tc></w:tr></w:tbl>';
+            return scZip([
+                ['[Content_Types].xml', X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+                ['_rels/.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+                ['word/_rels/document.xml.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+                ['word/styles.xml', X + '<w:styles ' + W + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕" w:cs="Times New Roman"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-US" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="a"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="a1"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>'],
+                ['word/document.xml', X + '<w:document ' + W + '><w:body>' + b + p('') + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>']
+            ]);
+        }
+        function scGroupN() { const v = document.getElementById('scN').value.trim(); return /^\d+$/.test(v) ? Number(v) : 0; }
+        function scForm() {
+            const n = scGroupN();
+            if (n < 1 || n > SC_MAXG) { showBuildStatus('<b>집단 수</b>를 1 ~ ' + SC_MAXG + ' 사이 숫자로 먼저 적어 주세요.', 'error', true); document.getElementById('scN').focus(); return; }
+            const nm = '시나리오_양식_집단' + n + '개.docx';
+            oqSaveBlob(scFormBlob(n), nm);
+            showBuildStatus('박스 <b>' + n + '개</b>가 있는 양식 <b>' + nm + '</b> 을 저장합니다. 박스마다 시나리오를 넣고 저장한 뒤 다시 올려 주세요.', 'ok', true);
+        }
+
+        // ── zip(docx) 풀기 : 브라우저 내장 기능만 사용 ──
+        async function scUnzip(buf) {
+            const dv = new DataView(buf), u8 = new Uint8Array(buf);
+            let e = u8.length - 22;
+            while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+            if (e < 0) throw new Error('Word(.docx) 파일이 아닙니다.');
+            let p = dv.getUint32(e + 16, true);
+            const cnt = dv.getUint16(e + 10, true), files = {};
+            for (let i = 0; i < cnt && dv.getUint32(p, true) === 0x02014b50; i++) {
+                const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+                const nm = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+                files[nm] = { m: dv.getUint16(p + 10, true), cs: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) };
+                p += 46 + nl + xl + cl;
+            }
+            return async function (nm) {
+                const f = files[nm];
+                if (!f) return null;
+                const s = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true);
+                const raw = u8.subarray(s, s + f.cs);
+                if (f.m === 0) return new TextDecoder().decode(raw);
+                if (typeof DecompressionStream === 'undefined') throw new Error('브라우저가 오래되어 Word 파일을 풀 수 없습니다. 최신 크롬·엣지에서 열어 주세요.');
+                const st = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+                return new TextDecoder().decode(await new Response(st).arrayBuffer());
+            };
+        }
+
+        // ── Word XML → HTML ──
+        const SC_HL = { yellow:'#FFFF00', green:'#00FF00', cyan:'#00FFFF', magenta:'#FF00FF', blue:'#0000FF', red:'#FF0000', darkBlue:'#000080',
+                        darkCyan:'#008080', darkGreen:'#008000', darkMagenta:'#800080', darkRed:'#800000', darkYellow:'#808000', darkGray:'#808080', lightGray:'#C0C0C0', black:'#000000', white:'#FFFFFF' };
+        function scEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function scKid(n, t) { if (!n) return null; for (const c of n.children) if (c.localName === t) return c; return null; }
+        function scVal(n, a) {
+            if (!n) return null;
+            for (const x of n.attributes) if (x.localName === (a || 'val')) return x.value;
+            return null;
+        }
+        function scOn(n) { if (!n) return undefined; const v = scVal(n); return !(v === '0' || v === 'false' || v === 'off' || v === 'none'); }
+        function scRpr(r) {
+            const o = {};
+            if (!r) return o;
+            for (const c of r.children) {
+                const v = scVal(c);
+                switch (c.localName) {
+                    case 'b': o.b = scOn(c); break;
+                    case 'i': o.i = scOn(c); break;
+                    case 'strike': case 'dstrike': if (o.s === undefined || scOn(c)) o.s = scOn(c); break;
+                    case 'u': o.u = (v !== 'none'); break;
+                    case 'color': o.color = (!v || v === 'auto') ? '' : '#' + v.toUpperCase(); break;
+                    case 'highlight': o.bg = SC_HL[v] || ''; break;
+                    case 'shd': { const f = scVal(c, 'fill'); if (o.bg === undefined) o.bg = (!f || f === 'auto') ? '' : '#' + f.toUpperCase(); } break;
+                    case 'sz': o.sz = Number(v) / 2; break;
+                    case 'vertAlign': o.va = v; break;
+                    case 'vanish': o.hide = scOn(c); break;
+                    case 'rStyle': o.rs = v; break;
+                }
+            }
+            return o;
+        }
+        function scPpr(p) {
+            const o = {};
+            if (!p) return o;
+            for (const c of p.children) {
+                switch (c.localName) {
+                    case 'jc': o.jc = scVal(c); break;
+                    case 'ind': {
+                        const g = a => { const x = scVal(c, a); return x === null ? undefined : Number(x) / 20; };
+                        const l = g('left') !== undefined ? g('left') : g('start');
+                        if (l !== undefined) o.il = l;
+                        if (g('firstLine') !== undefined) o.fi = g('firstLine');
+                        if (g('hanging') !== undefined) o.fi = -g('hanging');
+                    } break;
+                    case 'spacing': {
+                        const b = scVal(c, 'before'), a = scVal(c, 'after');
+                        if (b !== null) o.sb = Number(b) / 20;
+                        if (a !== null) o.sa = Number(a) / 20;
+                    } break;
+                    case 'pStyle': o.ps = scVal(c); break;
+                    case 'numPr': o.num = { id: scVal(scKid(c, 'numId')), lv: Number(scVal(scKid(c, 'ilvl')) || 0) }; break;
+                }
+            }
+            return o;
+        }
+        function scNumTxt(fmt, n) {
+            const ga = '가나다라마바사아자차카타파하', al = 'abcdefghijklmnopqrstuvwxyz';
+            if (fmt === 'ganada') return ga[(n - 1) % 14];
+            if (fmt === 'lowerLetter') return al[(n - 1) % 26];
+            if (fmt === 'upperLetter') return al[(n - 1) % 26].toUpperCase();
+            if (/Roman$/.test(fmt)) {
+                let r = '', k = n;
+                [[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']].forEach(a => { while (k >= a[0]) { r += a[1]; k -= a[0]; } });
+                return fmt === 'upperRoman' ? r.toUpperCase() : r;
+            }
+            if (/EnclosedCircle/.test(fmt) && n <= 20) return String.fromCharCode(0x2460 + n - 1);
+            return String(n);
+        }
+
+        async function scReadDocx(buf) {
+            const get = await scUnzip(buf);
+            const doc = await get('word/document.xml');
+            if (!doc) throw new Error('Word(.docx) 본문을 찾지 못했습니다.');
+            const px = s => new DOMParser().parseFromString(s, 'application/xml');
+            const X = px(doc), ST = {}, NUM = {}, warn = {};
+            let dR = {}, dP = {}, dPS = '';
+            const sx = await get('word/styles.xml');
+            if (sx) {
+                const S = px(sx).documentElement;
+                const dd = scKid(S, 'docDefaults');
+                if (dd) { dR = scRpr(scKid(scKid(dd, 'rPrDefault'), 'rPr')); dP = scPpr(scKid(scKid(dd, 'pPrDefault'), 'pPr')); }
+                for (const s of S.children) if (s.localName === 'style') {
+                    const id = scVal(s, 'styleId');
+                    ST[id] = { base: scVal(scKid(s, 'basedOn')), r: scRpr(scKid(s, 'rPr')), p: scPpr(scKid(s, 'pPr')) };
+                    if (scVal(s, 'type') === 'paragraph' && scVal(s, 'default') === '1') dPS = id;
+                }
+            }
+            const nx = await get('word/numbering.xml');
+            if (nx) {
+                const N = px(nx).documentElement, ab = {};
+                for (const a of N.children) if (a.localName === 'abstractNum') {
+                    const L = {};
+                    for (const l of a.children) if (l.localName === 'lvl')
+                        L[scVal(l, 'ilvl')] = { fmt: scVal(scKid(l, 'numFmt')) || 'decimal', txt: scVal(scKid(l, 'lvlText')) || '', st: Number(scVal(scKid(l, 'start')) || 1), p: scPpr(scKid(l, 'pPr')) };
+                    ab[scVal(a, 'abstractNumId')] = L;
+                }
+                for (const a of N.children) if (a.localName === 'num')
+                    NUM[scVal(a, 'numId')] = { L: ab[scVal(scKid(a, 'abstractNumId'))] || {}, c: {} };
+            }
+            const sty = (id, k, d) => {
+                const s = ST[id];
+                if (!s || (d || 0) > 12) return {};
+                return Object.assign({}, sty(s.base, k, (d || 0) + 1), s[k]);
+            };
+            const clean = o => { const r = {}; for (const k in o) if (o[k] !== undefined) r[k] = o[k]; return r; };
+
+            const runTxt = r => {
+                let h = '';
+                for (const c of r.children) {
+                    const n = c.localName;
+                    if (n === 't') h += scEsc(c.textContent).replace(/ {2,}/g, m => ' ' + '&nbsp;'.repeat(m.length - 1));
+                    else if (n === 'br' || n === 'cr') h += (scVal(c, 'type') === 'page') ? '' : '<br>';
+                    else if (n === 'tab') h += '&nbsp;&nbsp;&nbsp;&nbsp;';
+                    else if (n === 'noBreakHyphen') h += '-';
+                    else if (n === 'sym') { h += '•'; warn.sym = 1; }
+                    else if (n === 'drawing' || n === 'pict' || n === 'object' || n === 'AlternateContent') warn.img = 1;
+                }
+                return h;
+            };
+            const runs = (node, base) => {
+                let h = '';
+                for (const c of node.children) {
+                    const n = c.localName;
+                    if (n === 'r') {
+                        const d = scRpr(scKid(c, 'rPr'));
+                        const f = Object.assign({}, base, d.rs ? clean(sty(d.rs, 'r')) : {}, clean(d));
+                        if (f.hide) continue;
+                        const t = runTxt(c);
+                        if (!t) continue;
+                        let s = '';
+                        if (f.sz) s += 'font-size:' + f.sz + 'pt;';
+                        if (f.color) s += 'color:' + f.color + ';';
+                        if (f.bg) s += 'background-color:' + f.bg + ';';
+                        let x = t;
+                        if (f.va === 'superscript') x = '<sup>' + x + '</sup>';
+                        if (f.va === 'subscript') x = '<sub>' + x + '</sub>';
+                        if (f.s) x = '<s>' + x + '</s>';
+                        if (f.u) x = '<u>' + x + '</u>';
+                        if (f.i) x = '<i>' + x + '</i>';
+                        if (f.b) x = '<b>' + x + '</b>';
+                        h += '<span style="' + s + '">' + x + '</span>';
+                    } else if (n === 'del' || n === 'moveFrom') { warn.del = 1; }
+                    else if (n === 'oMath' || n === 'oMathPara') { warn.math = 1; h += scEsc(c.textContent); }
+                    else if (n !== 'pPr') h += runs(c, base);
+                }
+                return h;
+            };
+            const para = (p, tP) => {
+                const d = scPpr(scKid(p, 'pPr')), ps = d.ps || dPS;
+                const num = d.num || sty(ps, 'p').num;
+                const N = num && NUM[num.id], lv = N && N.L[num.lv];
+                const f = Object.assign({}, dP, tP || {}, clean(sty(ps, 'p')), lv ? clean(lv.p) : {}, clean(d));
+                const base = Object.assign({}, dR, clean(sty(ps, 'r')));
+                let h = runs(p, base);
+                if (lv) {
+                    N.c[num.lv] = (N.c[num.lv] === undefined ? lv.st : N.c[num.lv] + 1);
+                    for (const k in N.c) if (Number(k) > num.lv) delete N.c[k];
+                    const mk = lv.fmt === 'bullet' ? (/^[\u2022\u25CF\u25CB\u25A0\u25A1\u203B\-\u2013*\u00B7]$/.test(lv.txt) ? lv.txt : '•')
+                             : lv.fmt === 'none' ? '' : lv.txt.replace(/%(\d)/g, (m, k) => scNumTxt((N.L[k - 1] || lv).fmt, N.c[k - 1] || 1));
+                    if (mk) h = '<span data-mk="1" style="' + (base.sz ? 'font-size:' + base.sz + 'pt;' : '') + '">' + scEsc(mk) + '&nbsp;</span>' + h;
+                }
+                let s = '';
+                if (/^(center|right|end)$/.test(f.jc || '')) s += 'text-align:' + (f.jc === 'center' ? 'center' : 'right') + ';';
+                if (f.il > 0) s += 'padding-left:' + f.il + 'pt;';
+                if (f.fi) s += 'text-indent:' + f.fi + 'pt;';
+                if (f.sb >= 3) s += 'margin-top:' + f.sb + 'pt;';
+                if (f.sa >= 3) s += 'margin-bottom:' + f.sa + 'pt;';
+                return '<p style="' + s + '">' + (h || '<br>') + '</p>';
+            };
+            const blocks = (node, tP) => {
+                let h = '';
+                for (const c of node.children) {
+                    if (c.localName === 'p') h += para(c, tP);
+                    else if (c.localName === 'tbl') h += table(c, false);
+                    else if (c.localName === 'sdt' || c.localName === 'sdtContent' || c.localName === 'ins' || c.localName === 'customXml') h += blocks(c, tP);
+                }
+                return h;
+            };
+            const rowsOf = t => [...t.children].filter(x => x.localName === 'tr');
+            const cellsOf = r => [...r.children].filter(x => x.localName === 'tc');
+            const table = (t, unwrap) => {
+                const tP = clean(sty(scVal(scKid(scKid(t, 'tblPr'), 'tblStyle')), 'p'));
+                const R = rowsOf(t);
+                if (unwrap && R.length === 1 && cellsOf(R[0]).length === 1) return blocks(cellsOf(R[0])[0], tP);
+                const g = [...(scKid(t, 'tblGrid') || { children: [] }).children].map(x => Number(scVal(x, 'w')) || 0);
+                const tot = g.reduce((a, b) => a + b, 0);
+                const M = R.map(r => {
+                    let col = 0;
+                    return cellsOf(r).map(c => {
+                        const pr = scKid(c, 'tcPr'), sp = Number(scVal(scKid(pr, 'gridSpan')) || 1), vm = scKid(pr, 'vMerge');
+                        const o = { c: c, col: col, sp: sp, cont: vm && scVal(vm) !== 'restart', rs: 1, fill: scVal(scKid(pr, 'shd'), 'fill'), va: scVal(scKid(pr, 'vAlign')) };
+                        col += sp;
+                        return o;
+                    });
+                });
+                M.forEach((r, ri) => r.forEach(o => {
+                    if (o.cont) return;
+                    for (let k = ri + 1; k < M.length; k++) { const q = M[k].find(x => x.col === o.col); if (q && q.cont) o.rs++; else break; }
+                }));
+                return '<table>' + M.map(r => '<tr>' + r.filter(o => !o.cont).map(o => {
+                    const w = g.slice(o.col, o.col + o.sp).reduce((a, b) => a + b, 0);
+                    return '<td' + (o.sp > 1 ? ' colspan="' + o.sp + '"' : '') + (o.rs > 1 ? ' rowspan="' + o.rs + '"' : '') + ' style="'
+                        + (tot ? 'width:' + (w / tot * 100).toFixed(1) + '%;' : '') + (o.fill && o.fill !== 'auto' ? 'background-color:#' + o.fill + ';' : '')
+                        + (o.va === 'center' ? 'vertical-align:middle;' : '') + '">' + blocks(o.c, tP) + '</td>';
+                }).join('') + '</tr>').join('') + '</table>';
+            };
+
+            const flat = [];
+            (function f(n) { for (const c of n.children) { if (c.localName === 'sdt' || c.localName === 'sdtContent') f(c); else flat.push(c); } })(scKid(X.documentElement, 'body'));
+            const text = n => [...n.getElementsByTagName('*')].filter(x => x.localName === 't').map(x => x.textContent).join('').trim();
+            // 양식 박스만 읽는다 : 표의 대체 텍스트 표시. (표시가 지워졌으면 바로 위의 [집단 n] 제목으로 확인)
+            const isBlank = h => !h.replace(/<img|<table/gi, 'x').replace(/<[^>]+>|&nbsp;|\s/g, '');
+            const boxHtml = t => {
+                // 표를 통째로 붙여 넣으면 박스 안에 표가 한 겹 더 생기거나 줄이 늘어난다. 한 칸짜리는 풀어서 읽는다.
+                const R = rowsOf(t);
+                if (!R.every(x => cellsOf(x).length === 1)) return table(t, false);
+                const tP = clean(sty(scVal(scKid(scKid(t, 'tblPr'), 'tblStyle')), 'p'));
+                return R.map(x => {
+                    const c = cellsOf(x)[0], kids = [...c.children].filter(k => k.localName !== 'tcPr');
+                    const tb = kids.filter(k => k.localName === 'tbl'), etc = kids.filter(k => k.localName !== 'tbl' && text(k));
+                    if (tb.length && !etc.length && tb.every(k => rowsOf(k).every(y => cellsOf(y).length === 1))) return tb.map(boxHtml).join('');
+                    return blocks(c, tP);
+                }).filter((h, i, a) => a.length === 1 || !isBlank(h)).join('');
+            };
+            const T = [];
+            let last = '';
+            flat.forEach(n => {
+                if (n.localName === 'tbl') {
+                    const cap = scVal(scKid(scKid(n, 'tblPr'), 'tblCaption')) || '';
+                    const m = new RegExp('^' + SC_MARK + '(\\d+)$').exec(cap) || /^\[집단 (\d+)\]$/.exec(last);
+                    if (m) T.push({ num: Number(m[1]), html: boxHtml(n), src: text(n) });
+                    last = '';
+                } else if (n.localName === 'p') { const t = text(n); if (t) last = t; }
+            });
+            // 옮긴 글자가 Word 원본과 같은지 확인하고, 이후 비교 기준으로 삼는다
+            let diff = 0;
+            T.forEach(o => {
+                const e = document.createElement('div'), z = x => x.replace(/[\s\u00a0]/g, '');
+                e.innerHTML = o.html;
+                const all = z(e.textContent);
+                e.querySelectorAll('[data-mk]').forEach(m => m.remove());
+                if (z(e.textContent) !== z(o.src)) diff++;
+                o.src = all;
+            });
+            const w = [];
+            if (diff && !warn.img && !warn.sym && !warn.math && !warn.del) w.push('Word 와 글자가 다른 표가 <b>' + diff + '개</b> 있습니다. 내용을 확인해 주세요.');
+            if (warn.img) w.push('Word 안의 <b>그림·도형</b>은 옮기지 않습니다. 필요하면 만든 파일에 따로 넣어 주세요.');
+            if (warn.sym) w.push('특수 글꼴 기호를 <b>•</b> 로 바꿨습니다. 미리보기에서 확인해 주세요.');
+            if (warn.math) w.push('수식은 글자로만 옮겼습니다.');
+            if (warn.del) w.push('변경 내용 추적에서 <b>삭제 표시된 글자</b>는 뺐습니다.');
+            return { boxes: T, warn: w };
+        }
+
+        // ── 읽은 시나리오 보여주기 ──
+        function scAdd(o) {
+            const id = ++SC_SEQ;
+            SC_LIST.push({ id: id, num: o.num, src: o.src || '' });
+            const d = document.createElement('div');
+            d.className = 'sc-card';
+            d.id = 'scCard_' + id;
+            d.innerHTML = '<div class="sc-head"><span>집단 ' + o.num + '</span></div><div class="sc-ed" id="scEd_' + id + '"></div>';
+            d.querySelector('.sc-ed').innerHTML = o.html;
+            document.getElementById('scCards').appendChild(d);
+        }
+        function scClearCards() {
+            SC_LIST = [];
+            document.getElementById('scCards').innerHTML = '';
+            document.getElementById('scDocName').innerText = '';
+            scCount();
+        }
+        function scCount() {
+            const n = SC_LIST.length;
+            document.getElementById('scCnt').innerText = n ? n + '개' : '';
+            document.getElementById('scEmpty').classList.toggle('hidden', n > 0);
+            const s = document.getElementById('scPvG'), cur = s.value;
+            s.innerHTML = SC_LIST.map(x => '<option value="' + x.num + '">집단 ' + x.num + '</option>').join('');
+            if (SC_LIST.some(x => String(x.num) === cur)) s.value = cur;
+        }
+        async function scLoadDocx(file) {
+            showBuildStatus('');
+            try {
+                if (!/\.docx$/i.test(file.name)) throw new Error('<b>.docx</b> 양식 파일만 올릴 수 있습니다.');
+                const r = await scReadDocx(await file.arrayBuffer()), B = r.boxes;
+                if (!B.length) throw new Error('<b>' + scEsc(file.name) + '</b> 은 시나리오 양식이 아닙니다.<br>왼쪽에서 <b>집단 수</b>를 적고 <b>양식 받기</b>로 받은 파일에 시나리오를 넣어 올려 주세요.');
+                const bad = [], ns = B.map(x => x.num), mx = Math.max(...ns), n = scGroupN();
+                const dup = [...new Set(ns.filter((x, i) => ns.indexOf(x) !== i))], miss = [];
+                for (let k = 1; k <= mx; k++) if (ns.indexOf(k) < 0) miss.push(k);
+                if (dup.length) bad.push('집단 <b>' + dup.join(', ') + '</b> 박스가 두 개 이상입니다. 박스를 복사하지 말고 양식을 새로 받아 주세요.');
+                if (miss.length) bad.push('집단 <b>' + miss.join(', ') + '</b> 박스가 없습니다. 양식을 새로 받아 주세요.');
+                if (n && n !== mx) bad.push('적어 둔 집단 수는 <b>' + n + '개</b>인데, 올린 양식은 <b>' + mx + '개</b>용입니다.');
+                const em = B.filter(x => !x.src).map(x => x.num);
+                if (em.length) bad.push('집단 <b>' + em.join(', ') + '</b> 박스가 비어 있습니다. 시나리오가 <b>박스 안</b>에 들어갔는지 확인해 주세요.');
+                if (bad.length) throw new Error('<b>양식을 확인해 주세요.</b> 시나리오를 읽지 않았습니다.' + vList(bad));
+                scClearCards();
+                B.sort((a, b) => a.num - b.num).forEach(scAdd);
+                document.getElementById('scN').value = mx;
+                document.getElementById('scDocName').innerText = file.name;
+                SC_PAGES.forEach(p => { p.out = ''; p.msg = ''; });
+                scCount(); scDrawPages();
+                showBuildStatus('양식에서 시나리오 <b>' + B.length + '개</b>를 읽었습니다. 아래 내용을 확인해 주세요.' + (r.warn.length ? vList(r.warn) : ''), r.warn.length ? 'warn' : 'ok', true);
+            } catch (e) { scClearCards(); SC_PAGES.forEach(p => { p.out = ''; p.msg = ''; }); scDrawPages(); showBuildStatus(e.message, 'error', true); }
+        }
+
+        // ── 카드 화면 → 깨끗한 HTML ──  (붙여넣은 내용도 실제 보이는 서식 기준으로 옮긴다)
+        function scHex(c) {
+            const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(c || '');
+            if (!m || (m[4] !== undefined && Number(m[4]) === 0)) return '';
+            return '#' + [1, 2, 3].map(i => Number(m[i]).toString(16).padStart(2, '0')).join('').toUpperCase();
+        }
+        function scSerialize(ed, sizeMode) {
+            const BL = /^(P|DIV|H[1-6]|LI|UL|OL|BLOCKQUOTE|SECTION|ARTICLE|CENTER|PRE)$/;
+            // 가장 많이 쓰인 글자 크기를 본문 크기로 본다
+            const cnt = {};
+            const tw = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT);
+            while (tw.nextNode()) { const t = tw.currentNode; const n = t.data.replace(/\s/g, '').length; if (n) { const z = parseFloat(getComputedStyle(t.parentElement).fontSize).toFixed(2); cnt[z] = (cnt[z] || 0) + n; } }
+            const base = Number(Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || 14);
+            const fmt = (el, stop) => {
+                const cs = getComputedStyle(el), f = { b: Number(cs.fontWeight) >= 600, i: cs.fontStyle === 'italic' || cs.fontStyle === 'oblique', u: false, s: false, c: scHex(cs.color), bg: '', z: parseFloat(cs.fontSize), va: '' };
+                for (let e = el; e && e !== stop; e = e.parentElement) {
+                    const k = getComputedStyle(e), d = k.textDecorationLine || k.textDecoration || '';
+                    if (/underline/.test(d)) f.u = true;
+                    if (/line-through/.test(d)) f.s = true;
+                    if (!f.bg && !BL.test(e.tagName) && !/^(TD|TH)$/.test(e.tagName)) f.bg = scHex(k.backgroundColor);
+                    if (e.tagName === 'SUP' || k.verticalAlign === 'super') f.va = 'sup';
+                    if (e.tagName === 'SUB' || k.verticalAlign === 'sub') f.va = 'sub';
+                }
+                if (f.va) f.z = parseFloat(getComputedStyle((el.closest('sup,sub') || el).parentElement).fontSize);
+                if (f.bg === '#FFFFFF') f.bg = '';
+                return f;
+            };
+            const open = f => {
+                let s = '';
+                if (f.c && f.c !== '#000000') s += 'color: ' + f.c + ';';
+                if (f.bg) s += 'background-color: ' + f.bg + ';';
+                if (sizeMode === 'word') s += 'font-size: ' + (Math.round(f.z * 0.75 * 10) / 10) + 'pt;';
+                else if (Math.abs(f.z / base - 1) > 0.03) s += 'font-size: ' + (Math.round(f.z / base * 100) / 100) + 'em;';
+                return ['<span' + (s ? ' style="' + s + '"' : ' ') + '>' + (f.b ? '<b>' : '') + (f.i ? '<i>' : '') + (f.u ? '<u>' : '') + (f.s ? '<s>' : '') + (f.va ? '<' + f.va + '>' : ''),
+                        (f.va ? '</' + f.va + '>' : '') + (f.s ? '</s>' : '') + (f.u ? '</u>' : '') + (f.i ? '</i>' : '') + (f.b ? '</b>' : '') + '</span>'];
+            };
+            const walk = (root, pad) => {
+                const out = [];
+                let cur = null;
+                const start = el => { cur = { el: el, r: [] }; };
+                const flush = force => {
+                    if (!cur) return;
+                    const r = cur.r;
+                    if (r.length) { r[0].t = r[0].t.replace(/^[ ]+/, ''); const z = r[r.length - 1]; z.t = z.t.replace(/[ ]+$/, ''); }
+                    let txt = r.map(x => x.t).join('');
+                    // 문단 끝의 <br> 하나는 화면에 줄로 보이지 않는다
+                    if (/\n$/.test(txt)) { r[r.length - 1].t = r[r.length - 1].t.replace(/\n$/, ''); txt = txt.slice(0, -1); force = true; }
+                    if (txt || force) {
+                        const m = [];
+                        r.forEach(x => { if (!x.t) return; const l = m[m.length - 1]; if (l && l.k === x.k) l.t += x.t; else m.push({ t: x.t, k: x.k, f: x.f }); });
+                        const h = m.map(x => { const o = open(x.f); return o[0] + scEsc(x.t).replace(/\u00a0/g, '&nbsp;').replace(/\n/g, '<br />') + o[1]; }).join('') || '<span>&nbsp;</span>';
+                        let s = 'margin: 0;';
+                        const e = cur.el;
+                        if (e && e !== root) {
+                            const k = getComputedStyle(e);
+                            if (/center|right/.test(k.textAlign)) s += 'text-align: ' + (/center/.test(k.textAlign) ? 'center' : 'right') + ';';
+                            const pt = v => Math.round(parseFloat(v) * 0.75 * 10) / 10;
+                            if (e.style.paddingLeft || e.style.marginLeft) { const v = pt(k.paddingLeft) + pt(k.marginLeft); if (v > 0) s += 'padding-left: ' + v + 'pt;'; }
+                            if (e.style.textIndent && pt(k.textIndent)) s += 'text-indent: ' + pt(k.textIndent) + 'pt;';
+                            if (e.style.marginTop && pt(k.marginTop) >= 3) s += 'margin-top: ' + pt(k.marginTop) + 'pt;';
+                            if (e.style.marginBottom && pt(k.marginBottom) >= 3) s += 'margin-bottom: ' + pt(k.marginBottom) + 'pt;';
+                        }
+                        out.push(pad + '<p style="' + s + '">' + h + '</p>');
+                    }
+                    cur = null;
+                };
+                const go = n => {
+                    for (const c of n.childNodes) {
+                        if (c.nodeType === 3) {
+                            const t = c.data.replace(/[ \t\r\n]+/g, ' ');
+                            if (!t || (t === ' ' && (!cur || !cur.r.length))) continue;
+                            if (!cur) start(n.closest ? (n.closest('p,div,li,td,th,h1,h2,h3,h4,h5,h6') || n) : n);
+                            const f = fmt(c.parentElement, root), last = cur.r[cur.r.length - 1];
+                            cur.r.push({ t: (last && / $/.test(last.t)) ? t.replace(/^ /, '') : t, f: f, k: JSON.stringify(f) });
+                        } else if (c.nodeType === 1) {
+                            if (/^(STYLE|SCRIPT|META|LINK|TITLE|IMG|O:P)$/.test(c.tagName) && c.tagName !== 'O:P') continue;
+                            if (getComputedStyle(c).display === 'none') continue;
+                            if (c.tagName === 'BR') { if (!cur) start(n); const f = fmt(c.parentElement, root); cur.r.push({ t: '\n', f: f, k: JSON.stringify(f) }); }
+                            else if (c.tagName === 'TABLE') { flush(); out.push(tbl(c, pad)); }
+                            else if (BL.test(c.tagName)) {
+                                flush();
+                                start(c);
+                                if (c.tagName === 'LI') { const f = fmt(c, root); cur.r.push({ t: (c.parentElement.tagName === 'OL' ? ([...c.parentElement.children].indexOf(c) + 1) + '. ' : '• '), f: f, k: JSON.stringify(f) }); }
+                                const mine = cur; go(c);
+                                flush(cur === mine && c.tagName === 'P');
+                            } else go(c);
+                        }
+                    }
+                };
+                go(root); flush();
+                return out.join('\n');
+            };
+            const tbl = (t, pad) => {
+                let h = pad + '<table style="width: 100%;border-collapse: collapse;">\n';
+                for (const r of t.rows) {
+                    h += pad + '  <tr>\n';
+                    for (const c of r.cells) {
+                        const w = /%$/.test(c.style.width) ? 'width: ' + c.style.width + ';' : '', bg = scHex(getComputedStyle(c).backgroundColor);
+                        h += pad + '    <td' + (c.colSpan > 1 ? ' colspan="' + c.colSpan + '"' : '') + (c.rowSpan > 1 ? ' rowspan="' + c.rowSpan + '"' : '')
+                           + ' style="border: 1px solid #000000;padding: 6px 8px;' + w + (bg && bg !== '#FFFFFF' ? 'background-color: ' + bg + ';' : '') + 'vertical-align: ' + (getComputedStyle(c).verticalAlign === 'middle' ? 'middle' : 'top') + ';">\n'
+                           + (walk(c, pad + '      ') || pad + '      <p style="margin: 0;"><span>&nbsp;</span></p>') + '\n' + pad + '    </td>\n';
+                    }
+                    h += pad + '  </tr>\n';
+                }
+                return h + pad + '</table>';
+            };
+            const html = walk(ed, '          ').replace(/^(\s*<p style="[^"]*"><span>&nbsp;<\/span><\/p>\n?)+/, '').replace(/(\n?\s*<p style="[^"]*"><span>&nbsp;<\/span><\/p>)+\s*$/, '');
+            const pl = document.createElement('div');
+            pl.innerHTML = html;
+            return { html: html, text: pl.textContent.replace(/[\s\u00a0]/g, ''), onlyTable: /^\s*<table[\s\S]*<\/table>\s*$/.test(html) && (html.match(/^          <(p|table)/gm) || []).length === 1 };
+        }
+
+        // ── 문항 페이지 목록 ──
+        function scAddPages(list) {
+            list.forEach(r => {
+                const i = SC_PAGES.findIndex(x => x.name === r.name);
+                const o = { name: r.name, enc: r.enc, text: r.content, out: '', msg: '' };
+                if (i >= 0) SC_PAGES[i] = o; else SC_PAGES.push(o);
+            });
+            const pg = n => { const m = /_(\d+)\.[^.]+$/.exec(n); return m ? Number(m[1]) : 1e9; };
+            SC_PAGES.sort((a, b) => pg(a.name) - pg(b.name) || (a.name < b.name ? -1 : 1));
+            scDrawPages();
+        }
+        function scDelPage(i) { SC_PAGES.splice(i, 1); scDrawPages(); }
+        function scTitle(t) {
+            const m = /class="survey_Q"[^>]*>([\s\S]*?)<\/div>/.exec(t);
+            return (m ? m[1] : t).replace(/<%[\s\S]*?%>|<!--[\s\S]*?-->|<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+        }
+        function scDrawPages() {
+            const b = document.getElementById('scPages');
+            document.getElementById('scPgCnt').innerText = SC_PAGES.length ? SC_PAGES.length + '개' : '';
+            b.innerHTML = SC_PAGES.length ? SC_PAGES.map((p, i) => '<div class="sc-pg"><b>' + scEsc(p.name) + '</b><span>' + scEsc(scTitle(p.text)) + '</span>'
+                + (p.msg ? '<i class="' + (p.out ? 'ok' : 'no') + '">' + p.msg + '</i>' : '')
+                + (p.out ? '<button type="button" class="btn btn-sm btn-ghost" onclick="copyToClipboard(\'scOut_' + i + '\')">복사</button><button type="button" class="btn btn-sm btn-ghost" onclick="downloadHtm(\'scOut_' + i + '\', SC_PAGES[' + i + '].name)">저장</button>' : '')
+                + '<button type="button" class="btn btn-sm btn-ghost" onclick="scDelPage(' + i + ')">빼기</button>'
+                + '<textarea id="scOut_' + i + '" readonly tabindex="-1" class="sc-hid"></textarea></div>').join('')
+                : '<div class="gd-none">시나리오를 넣을 문항 파일(.htm)을 이 화면에 끌어다 놓으세요. 여러 개를 한꺼번에 놓아도 됩니다.</div>';
+            SC_PAGES.forEach((p, i) => { document.getElementById('scOut_' + i).value = p.out; });
+            const s = document.getElementById('scPvP'), cur = s.value;
+            s.innerHTML = SC_PAGES.map((p, i) => p.out ? '<option value="' + i + '">' + scEsc(p.name) + '</option>' : '').join('');
+            if ([...s.options].some(o => o.value === cur)) s.value = cur;
+            document.getElementById('scPvBox').classList.toggle('hidden', !SC_PAGES.some(p => p.out));
+            scPreview();
+        }
+        function scSaveAll() {
+            const L = SC_PAGES.map((p, i) => i).filter(i => SC_PAGES[i].out);
+            if (!L.length) { showBuildStatus('저장할 결과가 없습니다. 먼저 <b>코드 만들기</b>를 눌러 주세요.', 'error', true); return; }
+            if (OQ_DL) { oqSaveBatch(() => L.forEach(i => downloadHtm('scOut_' + i, SC_PAGES[i].name)), '시나리오_문항_' + L.length + '개.zip'); return; }
+            let k = 0;
+            const step = () => {
+                if (k >= L.length) { showBuildStatus('<b>' + L.length + '개</b> 파일을 저장했습니다.', 'ok', true); return; }
+                const i = L[k++];
+                try { downloadHtm('scOut_' + i, SC_PAGES[i].name); } catch (e) {}
+                setTimeout(step, 350);
+            };
+            step();
+        }
+        // 만들어진 파일을 그대로 써서, 고른 집단의 응답자에게 보일 화면을 그려 준다
+        function scPreview() {
+            const f = document.getElementById('scPvF'), p = SC_PAGES[Number(document.getElementById('scPvP').value)], g = document.getElementById('scPvG').value;
+            if (!p || !p.out) { f.srcdoc = ''; return; }
+            let h = p.out.replace(/<% If oqScNo = "(\d+)" Then %>([\s\S]*?)<% End If %>/g, (m, n, x) => {
+                const c = (new RegExp('Case ([^\\n]*"' + g + '"[^\\n]*?)\\s*: oqScNo = "(\\d+)"').exec(p.out) || [])[2];
+                return c === n ? x : '';
+            });
+            h = h.replace(/<% If oqScNo <> "" Then %>([\s\S]*?)<% End If %><!-- oqScBoxEnd -->/, '$1').replace(/<% If oqScNo = "" And[\s\S]*?<% End If %>/, '')
+                 .replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<%[\s\S]*?%>/g, '');
+            f.srcdoc = '<meta charset="utf-8"><style>body{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:15px;margin:16px;color:#000}p{margin:4px 0}table{max-width:100%}.survey_Q{margin-bottom:10px}</style>' + h;
+        }
+
+        // ── 빌드 ──
+        function generatePipeCode() {
+            const ref = document.getElementById('scRef').value.trim().toUpperCase();
+            const size = document.querySelector('input[name="scSize"]:checked').value, lh = document.getElementById('scLine').value;
+            if (!ref) vErr('<b>집단 변수</b>를 입력해 주세요. 예) Q45SA');
+            else if (!/^Q\d+(SA|MA|TN\d+|TS\d+)$/.test(ref)) vErr('집단 변수 <b>' + scEsc(ref) + '</b> 의 형식을 확인해 주세요. 예) Q45SA');
+            if (!SC_LIST.length) vErr('시나리오가 없습니다. <b>양식 받기</b>로 받은 파일에 시나리오를 넣어 올려 주세요.');
+            else if (scGroupN() !== SC_LIST.length) vErr('집단 수가 올린 양식(<b>' + SC_LIST.length + '개</b>)과 다릅니다. 집단 수를 바꿨다면 양식을 새로 받아 주세요.');
+            if (!SC_PAGES.length) vErr('시나리오를 넣을 문항 파일(.htm)이 없습니다. 오른쪽 화면에 끌어다 놓으세요.');
+            const S = SC_LIST.map(it => {
+                const z = scSerialize(document.getElementById('scEd_' + it.id), size);
+                if (z.text !== it.src) vErr('집단 <b>' + it.num + '</b> 시나리오를 옮기는 중 글자가 달라졌습니다. 만들지 않았습니다. 이 양식 파일을 담당자에게 보내 주세요.');
+                return { n: [it.num], z: z };
+            });
+            if (vStop()) return false;
+
+            const isMA = /MA$/.test(ref);
+            const head = '<%\n'
+                + "' [@@70 시나리오 상단 제시] " + ref + ' 응답(집단)에 맞는 시나리오를 문항 위 박스에 제시\n'
+                + 'oqScMode = request("TxtMode")\n'
+                + 'If oqScMode <> "" Then\n\toqScTbl = "tmRespondanswer"\nElse\n\toqScTbl = "emRespondanswer"\nEnd If\n'
+                + 'oqScVal = "" : oqScNo = ""\n'
+                + 'oqScSql = "SELECT AnsValue FROM " & oqScTbl & " WHERE SurveyID = \'" & request("TxtSurveyID") & "\' AND panelid = \'" & request("TxtPanelID") & "\' and ANSNO = \'' + ref + '\' "\n'
+                + 'Set oqScRs = Server.CreateObject("ADODB.Recordset")\n'
+                + 'oqScRs.open oqScSql, i_db,1,3\n'
+                + 'If Not oqScRs.EOF Then oqScVal = Trim(oqScRs("AnsValue") & "")\n'
+                + 'oqScRs.Close\nSet oqScRs = Nothing\n'
+                + (isMA ? 'If InStr(oqScVal, "1") > 0 Then\n\toqScVal = CStr(InStr(oqScVal, "1"))\nElse\n\toqScVal = ""\nEnd If\n' : '')
+                + 'Select Case oqScVal\n'
+                + S.map((s, i) => '\tCase ' + s.n.map(n => '"' + n + '"').join(', ') + ' : oqScNo = "' + (i + 1) + '"\n').join('')
+                + 'End Select\n%>\n';
+            const only = S.every(s => s.z.onlyTable);
+            const box = '<% If oqScNo <> "" Then %>\n'
+                + '<div id="E901" class="ISAS5" questType="621">\n    <div class="survey_wrap">\n      <div class="survey_A">\n'
+                + '        <div class="msg-box msg-white" style="width: 100%;box-sizing: border-box;height: auto;' + (only ? 'border: none;padding: 0;' : 'border: 1px solid #000000;padding: 14px 18px;')
+                + 'background: #FFFFFF;text-align: left;' + (lh ? 'line-height: ' + lh + ';' : '') + 'word-break: keep-all;overflow-wrap: break-word;">\n'
+                + S.map((s, i) => '<% If oqScNo = "' + (i + 1) + '" Then %><!-- 집단 ' + s.n.join(', ') + ' -->\n' + s.z.html + '\n<% End If %>\n').join('')
+                + '        </div>\n      </div>\n    </div>\n</div>\n<p style="margin: 0;">&nbsp;</p>\n<% End If %><!-- oqScBoxEnd -->\n'
+                + '<% If oqScNo = "" And oqScMode <> "" Then %><p style="color: #FF0000;">[테스트 확인용] ' + ref + ' 값을 읽지 못했거나 연결된 시나리오가 없습니다. (읽은 값 : <%= Server.HTMLEncode(oqScVal) %>)</p><% End If %>\n'
+                + '<!-- [@@70 시나리오 끝] -->\n';
+            const INC = '<!-- #include virtual="/include/i_db.asp"-->';
+            let ok = 0; const bad = [], redo = [];
+            SC_PAGES.forEach(p => {
+                p.out = ''; p.msg = '';
+                let t = p.text.replace(/\r\n/g, '\n');
+                // 이 기능으로 만든 파일을 다시 넣으면 예전 박스를 걷어내고 새로 넣는다
+                const b4 = t.length;
+                t = t.replace(/<%\n' \[@@70 시나리오 상단 제시\][\s\S]*?<!-- \[@@70 시나리오 끝\] -->\n?/, '');
+                if (t.length !== b4) redo.push(p.name);
+                const at = t.search(/<div\s+id="[QTE]\d+"\s+class="ISAS5"/i);
+                if (at < 0) { p.msg = '문항 시작 위치를 못 찾음'; bad.push(p.name); return; }
+                if (new RegExp('name="' + ref + '"', 'i').test(t)) { p.msg = '집단 문항과 같은 페이지'; bad.push(p.name); return; }
+                t = t.slice(0, at) + head + box + t.slice(at);
+                if (!/#include\s+virtual="\/include\/i_db\.asp"/i.test(t)) t = INC + '\n' + t;
+                p.out = t; p.msg = '완료'; ok++;
+            });
+            if (redo.length) vWarn('이미 시나리오가 들어 있던 파일은 <b>예전 박스를 지우고</b> 새로 넣었습니다 : ' + redo.map(scEsc).join(', '));
+            if (bad.length) vWarn('만들지 못한 파일이 있습니다 : <b>' + bad.map(scEsc).join(', ') + '</b>');
+            scDrawPages();
+            if (!ok) { showBuildStatus('만들어진 파일이 없습니다. 오른쪽 목록의 표시를 확인해 주세요.', 'error', true); return false; }
+            showBuildStatus('빌드 완료 &nbsp;·&nbsp; 집단 변수 <b>' + ref + '</b> &nbsp;·&nbsp; 시나리오 <b>' + S.length + '개</b> &nbsp;·&nbsp; <b>' + ok + '개</b> 페이지<br>오른쪽 맨 아래 <b>3. 집단별 화면 확인</b>에서 집단을 바꿔 가며 볼 수 있습니다.', 'ok');
+            return true;
+        }
+        function scReset() {
+            scClearCards();
+            SC_PAGES = []; scDrawPages();
+            document.getElementById('scN').value = '';
+            document.getElementById('scRef').value = '';
+            document.getElementById('scLine').value = '1.7';
+            document.querySelector('input[name="scSize"][value="fit"]').checked = true;
+        }
+        function scDropFiles(files) {
+            const L = Array.from(files), dx = L.filter(f => /\.docx$/i.test(f.name)), ht = L.filter(f => /\.html?$/i.test(f.name));
+            const no = L.filter(f => dx.indexOf(f) < 0 && ht.indexOf(f) < 0);
+            Promise.all(ht.map(f => f.arrayBuffer().then(b => { const d = decodeSurveyBuffer(b); return { name: f.name, content: d.text, enc: d.enc }; })))
+                .then(r => { if (r.length) scAddPages(r); return dx.length === 1 ? scLoadDocx(dx[0]) : null; })
+                .then(() => {
+                    if (dx.length > 1) { showBuildStatus('양식은 <b>한 개만</b> 올려 주세요.', 'error', true); return; }
+                    if (no.length) showBuildStatus('쓸 수 없는 파일입니다 : <b>' + no.map(f => scEsc(f.name)).join(', ') + '</b><br>시나리오 양식은 <b>.docx</b>, 문항은 <b>.htm</b> 으로 넣어 주세요.', 'error', true);
+                });
+        }
+        scDrawPages(); scCount();
+
         // 모든 선언이 끝난 뒤 소분류 2단계 화면을 만든다
         buildSubGroups();
         addCalcRow();
